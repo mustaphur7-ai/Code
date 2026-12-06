@@ -1,5 +1,3 @@
-# Flowfex
+# Flowfex (password protected)
 
-3D dealer topology terminal with gamma fault ridges, S/R levels and an EAT session vault.
-
-Live site: https://YOUR-USERNAME.github.io/flowfex/
+The tool is encrypted inside index.html. Visitors must enter the password to open it.
