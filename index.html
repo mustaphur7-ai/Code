@@ -1,0 +1,4249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Flowfex</title>
+  <meta name="description" content="Flowfex: 3D dealer topology terminal with gamma fault ridges, S/R levels and an EAT session vault.">
+  <style>
+    :root {
+      --bg-deep: #060a12;
+      --bg-panel: rgba(11, 17, 30, 0.94);
+      --bg-card: rgba(16, 24, 41, 0.96);
+      --border-dim: rgba(51, 65, 85, 0.65);
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+      --cyan: #00e5ff;
+      --ice: #38bdf8;
+      --gold: #fbbf24;
+      --amber: #f59e0b;
+      --crimson: #ef4444;
+      --magenta: #c026d3;
+      --emerald: #10b981;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+      overflow-y: auto;
+    }
+
+    @media (min-width: 1024px) {
+      html, body {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    @media (min-width: 1024px) {
+      .app-shell {
+        height: 100vh;
+      }
+    }
+
+    /* HEADER */
+    .top-bar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-dim);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #f8fafc;
+    }
+
+    .brand-title span {
+      color: var(--cyan);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-pill {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 5px 9px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .spot-meta-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      display: inline-block;
+      animation: pulse 1.8s infinite ease-in-out;
+    }
+
+    .pulse-dot.crimson {
+      background: var(--crimson);
+    }
+
+    .pulse-dot.ice {
+      background: var(--ice);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.25); }
+    }
+
+    .spot-value-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .spot-price {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    .gld-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--cyan);
+      background: rgba(0, 229, 255, 0.1);
+      border: 1px solid rgba(0, 229, 255, 0.3);
+      border-radius: 5px;
+      padding: 1px 6px;
+    }
+
+    .spot-input {
+      width: 82px;
+      background: #04070d;
+      border: 1px solid rgba(71, 85, 105, 0.8);
+      border-radius: 6px;
+      padding: 5px 7px;
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .spot-input:focus {
+      border-color: var(--cyan);
+    }
+
+    .regime-select {
+      background: #04070d;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: #7dd3fc;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .regime-select:focus {
+      border-color: var(--cyan);
+    }
+
+    .asset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: #04070d;
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .asset-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .asset-pill.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+    }
+
+    .btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 7px;
+      padding: 6px 10px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-cyan {
+      background: rgba(0, 229, 255, 0.16);
+      border-color: rgba(0, 229, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .btn-cyan:hover {
+      background: rgba(0, 229, 255, 0.25);
+    }
+
+    .btn-ice {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.48);
+      color: #7dd3fc;
+    }
+
+    .btn-gold {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+    }
+
+    .btn-magenta {
+      background: rgba(192, 38, 211, 0.18);
+      border-color: rgba(192, 38, 211, 0.5);
+      color: #f0abfc;
+    }
+
+    .btn-slate {
+      background: rgba(30, 41, 59, 0.9);
+      border-color: rgba(71, 85, 105, 0.7);
+      color: #cbd5e1;
+    }
+
+    .btn-crimson {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fca5a5;
+    }
+
+    .btn-crimson:hover {
+      background: rgba(239, 68, 68, 0.3);
+    }
+
+    .alarm-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 4px 7px;
+    }
+
+    .alarm-toggle-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .alarm-toggle-btn.muted {
+      border-color: rgba(239, 68, 68, 0.5);
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+    }
+
+    .nudge-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .nudge-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 7px;
+      border-radius: 6px;
+      border: 1px solid rgba(71, 85, 105, 0.75);
+      background: #04070d;
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .nudge-btn:active {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: #04070d;
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 229, 255, 0.18);
+      border-color: rgba(0, 229, 255, 0.5);
+      color: var(--cyan);
+    }
+
+    .tab-btn[data-tab="vault"].active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    .tab-btn[data-tab="alarms"].active {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fcd34d;
+    }
+
+    .alarm-badge-count {
+      display: inline-block;
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 0 5px;
+      border-radius: 999px;
+      margin-left: 3px;
+    }
+
+    .tab-btn {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: rgba(0, 229, 255, 0.18);
+      border-color: rgba(0, 229, 255, 0.5);
+      color: var(--cyan);
+    }
+
+    .tab-btn[data-tab="vault"].active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #7dd3fc;
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        flex-direction: row;
+        overflow: hidden;
+      }
+    }
+
+    /* 3D TOPOLOGY VIEWPORT */
+    #canvas-container,
+    .viewport-wrap {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: 390px;
+      min-height: 390px;
+      background: radial-gradient(circle at 50% 45%, #0e192e 0%, #060a12 85%);
+      border-bottom: 1px solid var(--border-dim);
+      overflow: hidden;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 1024px) {
+      #canvas-container,
+      .viewport-wrap {
+        flex: 1;
+        height: 560px;
+        min-height: 560px;
+        border-bottom: none;
+      }
+    }
+
+    #topo-canvas,
+    #topology-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #topo-canvas:active,
+    #topology-canvas:active {
+      cursor: grabbing;
+    }
+
+    .vp-overlay-top-left {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .seg-group {
+      display: flex;
+      background: rgba(8, 13, 24, 0.88);
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .seg-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: rgba(0, 229, 255, 0.2);
+      border-color: rgba(0, 229, 255, 0.45);
+      color: var(--cyan);
+    }
+
+    .vp-overlay-top-right {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .status-badge {
+      background: rgba(8, 13, 24, 0.9);
+      border: 1px solid rgba(0, 229, 255, 0.4);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-box {
+      background: rgba(8, 13, 24, 0.86);
+      border: 1px solid var(--border-dim);
+      border-radius: 7px;
+      padding: 6px 9px;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .node-inspector {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      max-width: 360px;
+      z-index: 12;
+      background: rgba(8, 13, 24, 0.95);
+      border: 1px solid rgba(0, 229, 255, 0.55);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65);
+    }
+
+    /* VIEWPORT FLASHING PROXIMITY ALARM BANNER */
+    .alarm-alert-banner {
+      position: absolute;
+      top: 52px;
+      left: 10px;
+      right: 10px;
+      z-index: 18;
+      background: linear-gradient(135deg, rgba(127, 29, 29, 0.96), rgba(30, 10, 18, 0.97));
+      border: 1.5px solid #ef4444;
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 0 24px rgba(239, 68, 68, 0.45);
+      animation: alarmBorderPulse 1.1s infinite alternate;
+    }
+
+    @keyframes alarmBorderPulse {
+      from { border-color: #ef4444; box-shadow: 0 0 14px rgba(239, 68, 68, 0.35); }
+      to { border-color: #fbbf24; box-shadow: 0 0 26px rgba(251, 191, 36, 0.6); }
+    }
+
+    .alarm-banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .alarm-banner-title {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fef08a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alarm-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    /* ALARM CONFIGURATION PANEL */
+    .alarm-config-box {
+      background: #050912;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 9px;
+      padding: 10px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .alarm-config-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .alarm-config-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .alarm-select {
+      background: #080f1e;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: #fde68a;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      outline: none;
+      max-width: 215px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* RIGHT TACTICAL RAIL */
+    .side-rail {
+      width: 100%;
+      background: var(--bg-panel);
+      display: flex;
+      flex-direction: column;
+      z-index: 10;
+    }
+
+    @media (min-width: 1024px) {
+      .side-rail {
+        width: 430px;
+        border-left: 1px solid var(--border-dim);
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+
+    .rail-tabs {
+      display: flex;
+      gap: 4px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-dim);
+      background: rgba(6, 10, 18, 0.75);
+      flex-shrink: 0;
+    }
+
+    .rail-tabs .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 6px 5px;
+      font-size: 10px;
+    }
+
+    .panel-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .section-block {
+      padding: 12px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .section-hint {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .data-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .data-card:hover {
+      border-color: rgba(0, 229, 255, 0.55);
+    }
+
+    .data-card.selected {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px rgba(0, 229, 255, 0.35);
+    }
+
+    .data-card.frozen-selected {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.4);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .card-name {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .tag-fault {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .tag-sink {
+      background: rgba(0, 229, 255, 0.14);
+      border-color: rgba(0, 229, 255, 0.45);
+      color: #67e8f9;
+    }
+
+    .tag-warn {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    .tag-ice {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #7dd3fc;
+    }
+
+    .tag-gold {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fde68a;
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .card-desc {
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.38;
+    }
+
+    /* S/R ZONES STYLING */
+    .ladder-box {
+      background: #050912;
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 9px 10px;
+      margin-bottom: 12px;
+    }
+
+    .ladder-track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3px;
+      margin-top: 6px;
+    }
+
+    .ladder-pip {
+      flex: 1;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      padding: 5px 2px;
+      border-radius: 5px;
+      border: 1px solid transparent;
+    }
+
+    .pip-sup {
+      background: rgba(0, 229, 255, 0.12);
+      border-color: rgba(0, 229, 255, 0.35);
+      color: #67e8f9;
+    }
+
+    .pip-spot {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.65);
+      color: #6ee7b7;
+    }
+
+    .pip-res {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #fca5a5;
+    }
+
+    .spot-divider {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 8px;
+      padding: 7px 10px;
+      margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #6ee7b7;
+    }
+
+    /* SESSION VAULT (FROZEN S/R) STYLING */
+    .eat-clock-banner {
+      background: linear-gradient(135deg, rgba(14, 29, 56, 0.95), rgba(8, 16, 32, 0.98));
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+    }
+
+    .eat-clock-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .eat-time-display {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 700;
+      color: #7dd3fc;
+      letter-spacing: 0.03em;
+    }
+
+    .countdown-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: #fde68a;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+
+    .eat-sub-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .window-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .win-slot-btn {
+      background: #060b16;
+      border: 1px solid var(--border-dim);
+      border-radius: 8px;
+      padding: 7px 8px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .win-slot-btn:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .win-slot-btn.active {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.75);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
+    .win-slot-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #f8fafc;
+      margin-bottom: 2px;
+    }
+
+    .win-slot-name {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vault-actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .vault-actions-bar .btn {
+      flex: 1;
+      text-align: center;
+      font-size: 10px;
+      padding: 6px 7px;
+    }
+
+    .vault-meta-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .dst-matrix-box {
+      background: #050912;
+      border: 1px solid var(--border-dim);
+      border-radius: 9px;
+      padding: 8px 9px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+    }
+
+    .dst-matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      text-align: left;
+    }
+
+    .dst-matrix-table th,
+    .dst-matrix-table td {
+      padding: 5px 6px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.4);
+      white-space: nowrap;
+    }
+
+    .dst-matrix-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .dst-matrix-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .dst-col-active {
+      background: rgba(56, 189, 248, 0.13);
+      color: #7dd3fc !important;
+      font-weight: 700;
+    }
+
+    /* FOOTER SLIDERS */
+    .bottom-bar {
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border-dim);
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .slider-group {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-info {
+      min-width: 145px;
+    }
+
+    .slider-title {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+    }
+
+    .slider-val.magenta {
+      color: #e879f9;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid #060a12;
+      cursor: pointer;
+    }
+
+    input[type="range"].iv-range::-webkit-slider-thumb {
+      background: var(--magenta);
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 70px;
+      right: 16px;
+      z-index: 50;
+      background: rgba(16, 185, 129, 0.96);
+      color: #04130d;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER BAR -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FLOWFEX <span>//</span> 3D DEALER TOPOLOGY TERMINAL</div>
+          <div class="brand-sub">Balance-Sheet Gravity, Gamma Fault Ridges &amp; EAT Session Vault</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- 5-Instrument Quick-Switch Pills + Dropdown -->
+        <div class="asset-bar" role="group" aria-label="Instrument Quick Switch">
+          <button class="asset-pill active" data-asset="XAUUSD">XAUUSD</button>
+          <button class="asset-pill" data-asset="BTCUSD">BTCUSD</button>
+          <button class="asset-pill" data-asset="NASDAQ">NASDAQ</button>
+          <button class="asset-pill" data-asset="US100">US100</button>
+          <button class="asset-pill" data-asset="US30">US30</button>
+          <select id="asset-select" class="regime-select" aria-label="Select Instrument">
+            <option value="XAUUSD">XAUUSD (Gold Spot)</option>
+            <option value="BTCUSD">BTCUSD (Bitcoin Spot)</option>
+            <option value="NASDAQ">NASDAQ (.IXIC Composite)</option>
+            <option value="US100">US100 (NDX / CME NQ)</option>
+            <option value="US30">US30 (DJIA / CBOT YM)</option>
+          </select>
+        </div>
+
+        <!-- Spot Readout + Override -->
+        <div class="control-pill">
+          <div>
+            <div class="spot-meta-label">
+              <span class="pulse-dot"></span>
+              <span id="feed-status-label">XAUUSD BASELINE</span>
+            </div>
+            <div class="spot-value-row">
+              <span id="spot-readout" class="spot-price">3786.82</span>
+              <span id="gld-ratio-badge" class="gld-badge">GLD 346.91 (10.916x)</span>
+            </div>
+          </div>
+
+          <input
+            id="spot-override-input"
+            class="spot-input"
+            type="number"
+            step="0.5"
+            value="3786.82"
+            aria-label="Spot Price Override"
+          />
+          <div class="nudge-group">
+            <button id="spot-nudge-down" class="nudge-btn" title="Nudge Spot Down">-Step</button>
+            <button id="spot-nudge-up" class="nudge-btn" title="Nudge Spot Up">+Step</button>
+          </div>
+          <button id="recenter-ladder-btn" class="btn btn-cyan">Recenter Ladder</button>
+          <select id="top-regime-select" class="regime-select" aria-label="Seasonal DST Regime">
+            <option value="AUTO">AUTO (Calendar DST)</option>
+            <option value="WINTER">WINTER (EST/GMT)</option>
+            <option value="SUMMER">SUMMER (EDT/BST)</option>
+            <option value="TRANSITION">TRANSITION (EDT/GMT)</option>
+          </select>
+        </div>
+
+        <!-- Proximity Alarm Master Toggle & Test Sound -->
+        <div class="alarm-pill-group">
+          <button id="alarm-arm-btn" class="alarm-toggle-btn" title="Toggle Proximity Audio Alarm">
+            <span id="alarm-arm-dot" class="pulse-dot"></span>
+            <span id="alarm-arm-label">ALARM: ARMED</span>
+          </button>
+          <button id="alarm-test-btn" class="btn btn-gold" style="padding:5px 8px; font-size:10px;">🔔 Test Sound</button>
+        </div>
+
+        <!-- Synchronized Top 4-Tab Switcher -->
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" data-tab="topology">3D Topology &amp; Watchlist</button>
+          <button class="tab-btn" data-tab="sr-zones">S/R Zones (3 Sup / 3 Res)</button>
+          <button class="tab-btn" data-tab="vault">❄ Session Vault (Frozen S/R)</button>
+          <button class="tab-btn" data-tab="alarms">🔔 Alarms <span id="top-alarm-count" class="alarm-badge-count hidden">0</span></button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT / TOP: PURE NATIVE 3D ISOMETRIC TOPOLOGY CANVAS -->
+      <section id="canvas-container" class="viewport-wrap">
+        <canvas id="topo-canvas"></canvas>
+
+        <!-- Mode & View Presets -->
+        <div class="vp-overlay-top-left">
+          <div class="seg-group">
+            <button class="seg-btn active" data-render-mode="solid">Solid Mesh</button>
+            <button class="seg-btn" data-render-mode="wireframe">Wireframe</button>
+            <button class="seg-btn" data-render-mode="contour">Contour</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active" data-cam-view="oblique">Oblique</button>
+            <button class="seg-btn" data-cam-view="top">Top-Down</button>
+            <button class="seg-btn" data-cam-view="strike">Strike Slice</button>
+          </div>
+          <button id="clear-focus-btn" class="btn btn-slate hidden">✕ Clear Selection</button>
+        </div>
+
+        <!-- Engine Status & Legend -->
+        <div class="vp-overlay-top-right">
+          <div class="status-badge">
+            <span class="pulse-dot"></span>
+            <span>NATIVE 3D ENGINE // OFFLINE READY</span>
+          </div>
+          <div class="legend-box">
+            <div class="legend-row"><span class="dot-swatch" style="background:#00e5ff"></span> Pinning Basin (+GEX Sink)</div>
+            <div class="legend-row"><span class="dot-swatch" style="background:#ef4444"></span> Fault Ridge (-GEX Chase)</div>
+            <div class="legend-row"><span class="dot-swatch" style="background:#fbbf24"></span> Frozen Vault Target Beacon</div>
+            <div class="legend-row"><span class="dot-swatch" style="background:#10b981"></span> Spot Reference Plane</div>
+          </div>
+        </div>
+
+        <!-- Viewport Flashing Proximity Alarm Banner -->
+        <div id="alarm-alert-banner" class="alarm-alert-banner hidden" role="alert">
+          <div class="alarm-banner-top">
+            <div class="alarm-banner-title">
+              <span>🚨</span>
+              <span id="alarm-banner-heading">PROXIMITY ALARM TRIGGERED // XAUUSD</span>
+            </div>
+            <span id="alarm-banner-tag" class="tag tag-gold">LIVE R1</span>
+          </div>
+          <div id="alarm-banner-desc" class="card-desc" style="color:#f8fafc;">
+            Spot entered institutional threshold zone.
+          </div>
+          <div class="alarm-banner-actions">
+            <button id="alarm-ack-btn" class="btn btn-emerald">✓ Acknowledge / Silence</button>
+            <button id="alarm-focus-btn" class="btn btn-gold">🎯 Focus on 3D Map</button>
+          </div>
+        </div>
+
+        <!-- Selected / Hovered Node or Zone Telemetry Box -->
+        <div id="node-inspector" class="node-inspector hidden">
+          <div class="card-top">
+            <span id="insp-title" class="card-name">COMEX GCG27 3800 Fault</span>
+            <span id="insp-tag" class="tag tag-fault">FAULT</span>
+          </div>
+          <div class="card-meta">
+            <span id="insp-strike">Strike: 3800.00</span>
+            <span id="insp-stress">Stress: 91%</span>
+          </div>
+          <div id="insp-desc" class="card-desc"></div>
+        </div>
+      </section>
+      <!-- RIGHT / BOTTOM: SYNCHRONIZED 4-TAB RAIL -->
+      <aside class="side-rail">
+        <div class="rail-tabs">
+          <button class="tab-btn active" data-tab="topology">3D Topology</button>
+          <button class="tab-btn" data-tab="sr-zones">Live S/R (3/3)</button>
+          <button class="tab-btn" data-tab="vault">❄ Session Vault</button>
+          <button class="tab-btn" data-tab="alarms">🔔 Alarms <span id="rail-alarm-count" class="alarm-badge-count hidden">0</span></button>
+        </div>
+
+        <!-- TAB 1: WATCHLIST & STRUCTURAL ALERTS -->
+        <div id="panel-topology" class="panel-body">
+          <div class="section-block">
+            <div class="section-header">
+              <div class="section-title">Active Fault &amp; Gravity Watchlist</div>
+              <span class="section-hint">TAP TO INSPECT</span>
+            </div>
+            <div id="watchlist-list" class="card-list"></div>
+          </div>
+
+          <div class="section-block" style="border-bottom:none;">
+            <div class="section-header">
+              <div class="section-title" style="color:#f8fafc;">
+                <span class="pulse-dot crimson"></span>
+                Live Structural Alerts
+              </div>
+              <button id="sim-pulse-btn" class="btn btn-magenta">⚡ Simulate Quote-Fade</button>
+            </div>
+            <div id="alerts-list" class="card-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: LIVE INSTITUTIONAL S/R ZONES (3 SUP / 3 RES) -->
+        <div id="panel-sr-zones" class="panel-body hidden">
+          <div class="section-block" style="border-bottom:none;">
+            <div class="section-header">
+              <div>
+                <div id="live-sr-title" class="section-title">Live Institutional S/R Zones (XAUUSD)</div>
+                <div class="section-hint">REACTS TO SPOT / CHARM / VANNA SLIDERS</div>
+              </div>
+              <button id="copy-levels-btn" class="btn btn-emerald">📋 Copy Levels</button>
+            </div>
+
+            <!-- Visual Spot-Centered Price Ladder -->
+            <div class="ladder-box">
+              <div class="section-header" style="margin-bottom:2px;">
+                <span class="section-hint">SPOT-CENTERED LADDER</span>
+                <span id="ladder-range-label" class="section-hint" style="color:var(--cyan);">S3 — SPOT — R3</span>
+              </div>
+              <div id="ladder-track" class="ladder-track"></div>
+            </div>
+
+            <!-- 3 RESISTANCE ZONES -->
+            <div class="section-header" style="margin-bottom:6px;">
+              <span class="section-title" style="color:#fca5a5;">Resistance Zones (R1 – R3)</span>
+              <span class="section-hint">ABOVE SPOT</span>
+            </div>
+            <div id="resistance-list" class="card-list"></div>
+
+            <!-- LIVE SPOT REFERENCE BAR -->
+            <div class="spot-divider">
+              <span>● LIVE SPOT REFERENCE</span>
+              <span id="sr-spot-val">3786.82</span>
+            </div>
+
+            <!-- 3 SUPPORT ZONES -->
+            <div class="section-header" style="margin-bottom:6px;">
+              <span class="section-title" style="color:#67e8f9;">Support Zones (S1 – S3)</span>
+              <span class="section-hint">BELOW SPOT</span>
+            </div>
+            <div id="support-list" class="card-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: SESSION VAULT (FROZEN S/R CHECKPOINTS IN EAT UTC+3) -->
+        <div id="panel-vault" class="panel-body hidden">
+          <div class="section-block" style="border-bottom:none;">
+            <!-- Live EAT Clock & Next Checkpoint Countdown -->
+            <div class="eat-clock-banner">
+              <div class="eat-clock-top">
+                <div>
+                  <div class="spot-meta-label">
+                    <span class="pulse-dot ice"></span>
+                    <span>EAST AFRICA TIME (EAT // UTC+3)</span>
+                  </div>
+                  <div id="eat-clock-display" class="eat-time-display">07:48:00 EAT</div>
+                </div>
+                <div id="next-window-countdown" class="countdown-pill">NEXT: 10:45 EAT in 02h 57m</div>
+              </div>
+              <div class="eat-sub-row">
+                <span id="active-window-label">ACTIVE VAULT: 02:00 EAT (ASIA OPEN)</span>
+                <span id="active-regime-badge" class="tag tag-ice">WINTER REGIME • EST/GMT</span>
+              </div>
+              <div style="margin-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span class="spot-meta-label">SEASONAL SCHEDULE MODE:</span>
+                <select id="vault-regime-select" class="regime-select" aria-label="Vault Seasonal DST Regime">
+                  <option value="AUTO">AUTO (Calendar DST)</option>
+                  <option value="WINTER">WINTER (EST/GMT)</option>
+                  <option value="SUMMER">SUMMER (EDT/BST)</option>
+                  <option value="TRANSITION">TRANSITION (EDT/GMT)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Seasonal Schedule Comparison Matrix -->
+            <div class="dst-matrix-box">
+              <div class="section-header" style="margin-bottom:4px;">
+                <span class="section-title" style="font-size:10px; color:#7dd3fc;">EAT (UTC+3) Seasonal Checkpoint Matrix</span>
+                <span id="dst-auto-detected-label" class="section-hint">CALENDAR: WINTER</span>
+              </div>
+              <table class="dst-matrix-table">
+                <thead>
+                  <tr>
+                    <th>Session Event</th>
+                    <th id="th-winter">Winter (EST/GMT)</th>
+                    <th id="th-summer">Summer (EDT/BST)</th>
+                    <th id="th-transition">Transition</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Asia / CME Open</td>
+                    <td data-col="WINTER">02:00 EAT</td>
+                    <td data-col="SUMMER">01:00 EAT</td>
+                    <td data-col="TRANSITION">01:00 EAT</td>
+                  </tr>
+                  <tr>
+                    <td>London Open</td>
+                    <td data-col="WINTER">11:00 EAT</td>
+                    <td data-col="SUMMER">10:00 EAT</td>
+                    <td data-col="TRANSITION">11:00 EAT</td>
+                  </tr>
+                  <tr>
+                    <td>LDN–NY Overlap</td>
+                    <td data-col="WINTER">16:00 EAT</td>
+                    <td data-col="SUMMER">15:00 EAT</td>
+                    <td data-col="TRANSITION">15:00 EAT</td>
+                  </tr>
+                  <tr>
+                    <td>COMEX Settlement</td>
+                    <td data-col="WINTER">21:30 EAT</td>
+                    <td data-col="SUMMER">20:30 EAT</td>
+                    <td data-col="TRANSITION">20:30 EAT</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 4 Institutional Session Window Slots -->
+            <div class="section-header" style="margin-bottom:6px;">
+              <span id="vault-slots-header" class="section-title" style="color:#7dd3fc;">4 EAT Checkpoints // XAUUSD</span>
+              <span class="section-hint">TAP SLOT TO INSPECT</span>
+            </div>
+            <div id="vault-slots-grid" class="window-selector-grid"></div>
+
+            <!-- Vault Action Buttons -->
+            <div class="vault-actions-bar">
+              <button id="force-snapshot-btn" class="btn btn-ice">❄ Force Snapshot Now</button>
+              <button id="unfreeze-slot-btn" class="btn btn-slate">↺ Reset Window</button>
+              <button id="copy-frozen-btn" class="btn btn-gold">📋 Copy Frozen</button>
+            </div>
+
+            <!-- Selected Frozen Slot Metadata -->
+            <div id="vault-slot-meta" class="vault-meta-box"></div>
+
+            <!-- Frozen 3 Resistance Zones -->
+            <div class="section-header" style="margin-bottom:6px;">
+              <span class="section-title" style="color:#fde68a;">❄ Frozen Resistance (R1 – R3)</span>
+              <span class="section-hint">LOCKED UNTIL NEXT WINDOW</span>
+            </div>
+            <div id="vault-res-list" class="card-list"></div>
+
+            <!-- Frozen Spot Divider -->
+            <div class="spot-divider" style="border-color:rgba(251,191,36,0.45); background:rgba(251,191,36,0.1); color:#fde68a;">
+              <span>❄ FROZEN CHECKPOINT SPOT</span>
+              <span id="vault-frozen-spot">3786.82</span>
+            </div>
+
+            <!-- Frozen 3 Support Zones -->
+            <div class="section-header" style="margin-bottom:6px;">
+              <span class="section-title" style="color:#7dd3fc;">❄ Frozen Support (S1 – S3)</span>
+              <span class="section-hint">TAP TO PROJECT 3D BEACON</span>
+            </div>
+            <div id="vault-sup-list" class="card-list"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: PROXIMITY ALARM ENGINE & TRIGGER HISTORY -->
+        <div id="panel-alarms" class="panel-body hidden">
+          <div class="section-block" style="border-bottom:none;">
+            <div class="section-header">
+              <div>
+                <div class="section-title" style="color:#fcd34d;">🔔 Proximity Alarm Engine</div>
+                <div id="alarm-threshold-summary" class="section-hint">XAUUSD BUFFER: ±1.50 PTS</div>
+              </div>
+              <button id="sim-sweep-btn" class="btn btn-crimson">⚡ Simulate Sweep to Level</button>
+            </div>
+
+            <!-- Alarm Settings Card -->
+            <div class="alarm-config-box">
+              <div class="alarm-config-row">
+                <span class="alarm-config-label">Master Alarm State</span>
+                <button id="panel-alarm-arm-btn" class="alarm-toggle-btn">
+                  <span id="panel-alarm-dot" class="pulse-dot"></span>
+                  <span id="panel-alarm-label">ARMED (AUDIO + VIBRATE)</span>
+                </button>
+              </div>
+
+              <div class="alarm-config-row">
+                <span class="alarm-config-label">Monitored Targets</span>
+                <select id="alarm-scope-select" class="alarm-select">
+                  <option value="ALL">All POIs (Live S/R + Vault + Faults)</option>
+                  <option value="LIVE_SR">Live S/R (R1–R3 / S1–S3) Only</option>
+                  <option value="VAULT_ONLY">Frozen Session Vault Only</option>
+                </select>
+              </div>
+
+              <div class="alarm-config-row">
+                <span class="alarm-config-label">Trigger Buffer Zone</span>
+                <select id="alarm-buffer-select" class="alarm-select">
+                  <option value="0.5">Tight (0.5x Base Buffer)</option>
+                  <option value="1.0" selected>Standard (1.0x Base Buffer)</option>
+                  <option value="2.0">Wide (2.0x Base Buffer)</option>
+                </select>
+              </div>
+
+              <div class="alarm-config-row">
+                <span class="alarm-config-label">Alarm Tone Preset</span>
+                <select id="alarm-tone-select" class="alarm-select">
+                  <option value="CHIME">Tactical Chime (Institutional)</option>
+                  <option value="SONAR">Sonar Ping (Submarine)</option>
+                  <option value="SIREN">Urgent Siren (Fault Alert)</option>
+                </select>
+              </div>
+
+              <div style="display:flex; gap:6px; margin-top:2px;">
+                <button id="panel-test-tone-btn" class="btn btn-gold" style="flex:1;">🔊 Test Selected Tone</button>
+                <button id="rearm-cooldowns-btn" class="btn btn-slate" style="flex:1;">↺ Re-Arm All Cooldowns</button>
+              </div>
+            </div>
+
+            <!-- Trigger History Header -->
+            <div class="section-header" style="margin-bottom:6px;">
+              <span class="section-title" style="color:#fca5a5;">Triggered Alarm Log (EAT)</span>
+              <button id="clear-alarm-log-btn" class="btn btn-slate" style="padding:3px 7px; font-size:9.5px;">Clear Log</button>
+            </div>
+            <div id="alarm-history-list" class="card-list"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- BOTTOM TIME-DECAY & IV MORPH SCRUBBER STRIP -->
+    <footer class="bottom-bar">
+      <div class="slider-group">
+        <div class="slider-info">
+          <div class="slider-title">Charm / Time Horizon</div>
+          <div id="charm-val" class="slider-val">+0m (Live Spot)</div>
+        </div>
+        <input id="charm-slider" type="range" min="0" max="240" step="10" value="0" />
+      </div>
+
+      <div class="slider-group">
+        <div class="slider-info">
+          <div class="slider-title">Vanna / IV Regime Shift</div>
+          <div id="vanna-val" class="slider-val magenta">0.0 vol pts</div>
+        </div>
+        <input id="vanna-slider" class="iv-range" type="range" min="-5" max="5" step="0.5" value="0" />
+      </div>
+
+      <button id="reset-surface-btn" class="btn btn-slate">Reset Surface</button>
+    </footer>
+  </div>
+
+  <div id="toast-msg" class="toast-msg hidden">Copied Levels to Clipboard</div>
+
+  <script>
+    (function () {
+      // --- 1. MULTI-INSTRUMENT CONFIGS (XAUUSD, BTCUSD, NASDAQ, US100, US30) ---
+      const INSTRUMENTS = {
+        XAUUSD: {
+          id: 'XAUUSD',
+          label: 'XAUUSD (Gold Spot / GC / GLD)',
+          feedLabel: 'XAUUSD BASELINE',
+          liveFeedLabel: 'XAUUSD LIVE (PAXG)',
+          binanceSymbol: 'PAXGUSDT',
+          defaultSpot: 3786.82,
+          step: 5,
+          alarmBaseBuffer: 1.50,
+          proxyTicker: 'GLD',
+          proxyRatio: 10.916,
+          bandHalfMinor: 1.5,
+          bandHalfMid: 2.0,
+          bandHalfMajor: 2.5,
+          venues: {
+            deep: 'CBOE GLD / LBMA Vault',
+            put: 'CME COMEX GCZ26 / GCG27',
+            etf: 'CBOE GLD ETF MM',
+            pin: 'London OTC Bullion',
+            fault: 'CME COMEX GCZ26 / GCG27',
+            apex: 'NY Prime RFQ / Barrier Desk',
+          },
+          windowPresets: {
+            'asia-open': { spot: 3779.40, charm: 0, vanna: -0.5 },
+            'ldn-open': { spot: 3783.15, charm: 40, vanna: 0.5 },
+            'ny-overlap': { spot: 3788.60, charm: 90, vanna: 1.0 },
+            'comex-settle': { spot: 3786.82, charm: 150, vanna: 0.0 },
+          },
+        },
+        BTCUSD: {
+          id: 'BTCUSD',
+          label: 'BTCUSD (Bitcoin / Deribit / CME / IBIT)',
+          feedLabel: 'BTCUSD BASELINE',
+          liveFeedLabel: 'BTCUSD LIVE (BINANCE)',
+          binanceSymbol: 'BTCUSDT',
+          defaultSpot: 44740.64,
+          step: 500,
+          alarmBaseBuffer: 120.0,
+          proxyTicker: 'IBIT',
+          proxyRatio: 1758.0,
+          bandHalfMinor: 120.0,
+          bandHalfMid: 180.0,
+          bandHalfMajor: 250.0,
+          venues: {
+            deep: 'Deribit Block / Cold Custody Desk',
+            put: 'CME BTC Futures / Deribit Put Wall',
+            etf: 'BlackRock IBIT ETF Arb Desk',
+            pin: 'Deribit 0DTE/Weekly Gamma Hub',
+            fault: 'Deribit & CME Short-Gamma Cliff',
+            apex: 'Offshore Perp Liquidation / Call Apex',
+          },
+          windowPresets: {
+            'asia-open': { spot: 44420.00, charm: 0, vanna: -0.5 },
+            'ldn-open': { spot: 44610.50, charm: 40, vanna: 0.5 },
+            'ny-overlap': { spot: 44890.00, charm: 90, vanna: 1.0 },
+            'comex-settle': { spot: 44740.64, charm: 150, vanna: 0.0 },
+          },
+        },
+        NASDAQ: {
+          id: 'NASDAQ',
+          label: 'NASDAQ Composite (.IXIC / ONEQ)',
+          feedLabel: 'NASDAQ (.IXIC) CLOSE',
+          liveFeedLabel: 'NASDAQ (.IXIC) LIVE',
+          binanceSymbol: null,
+          defaultSpot: 24186.78,
+          step: 100,
+          alarmBaseBuffer: 25.0,
+          proxyTicker: 'ONEQ',
+          proxyRatio: 255.4,
+          bandHalfMinor: 25.0,
+          bandHalfMid: 40.0,
+          bandHalfMajor: 55.0,
+          venues: {
+            deep: 'Broad Tech Institutional Put Floor',
+            put: 'ONEQ / Mega-Cap Basket Put Sink',
+            etf: 'Fidelity ONEQ ETF Creation Desk',
+            pin: 'NASDAQ Closing Cross Equilibrium',
+            fault: 'Mega-Cap Options Short-Gamma Ridge',
+            apex: 'Institutional Call Overwrite Ceiling',
+          },
+          windowPresets: {
+            'asia-open': { spot: 24130.00, charm: 0, vanna: -0.5 },
+            'ldn-open': { spot: 24155.40, charm: 40, vanna: 0.5 },
+            'ny-overlap': { spot: 24210.25, charm: 90, vanna: 1.0 },
+            'comex-settle': { spot: 24186.78, charm: 150, vanna: 0.0 },
+          },
+        },
+        US100: {
+          id: 'US100',
+          label: 'US100 (Nasdaq-100 NDX / NQ / QQQ)',
+          feedLabel: 'US100 (NDX) CLOSE',
+          liveFeedLabel: 'US100 (NDX) LIVE',
+          binanceSymbol: null,
+          defaultSpot: 27050.73,
+          step: 100,
+          alarmBaseBuffer: 25.0,
+          proxyTicker: 'QQQ',
+          proxyRatio: 41.10,
+          bandHalfMinor: 28.0,
+          bandHalfMid: 45.0,
+          bandHalfMajor: 65.0,
+          venues: {
+            deep: 'CBOE NDX / QQQ Institutional Floor',
+            put: 'CME E-mini NQ Put Liquidity Basin',
+            etf: 'Invesco QQQ 0DTE ETF Arb Desk',
+            pin: 'NDX Cash / NQ Futures Pin Magnet',
+            fault: 'CBOE NDX Negative-Gamma Fault Cliff',
+            apex: 'NY Prime NDX Barrier & Call Wall',
+          },
+          windowPresets: {
+            'asia-open': { spot: 26995.00, charm: 0, vanna: -0.5 },
+            'ldn-open': { spot: 27022.50, charm: 40, vanna: 0.5 },
+            'ny-overlap': { spot: 27084.10, charm: 90, vanna: 1.0 },
+            'comex-settle': { spot: 27050.73, charm: 150, vanna: 0.0 },
+          },
+        },
+        US30: {
+          id: 'US30',
+          label: 'US30 (Dow Jones DJIA / YM / DIA)',
+          feedLabel: 'US30 (DJIA) CLOSE',
+          liveFeedLabel: 'US30 (DJIA) LIVE',
+          binanceSymbol: null,
+          defaultSpot: 50760.79,
+          step: 250,
+          alarmBaseBuffer: 45.0,
+          proxyTicker: 'DIA',
+          proxyRatio: 100.0,
+          bandHalfMinor: 45.0,
+          bandHalfMid: 75.0,
+          bandHalfMajor: 110.0,
+          venues: {
+            deep: 'CBOT YM / DIA Institutional Floor',
+            put: 'CBOT E-mini YM Put Liquidity Basin',
+            etf: 'SPDR DIA ETF Creation/Redeem Desk',
+            pin: 'NYSE MOC / DJIA Cash Pin Magnet',
+            fault: 'CBOT YM & DJX Short-Gamma Cliff',
+            apex: 'NY Prime DJIA Call Wall & Barrier',
+          },
+          windowPresets: {
+            'asia-open': { spot: 50680.00, charm: 0, vanna: -0.5 },
+            'ldn-open': { spot: 50725.50, charm: 40, vanna: 0.5 },
+            'ny-overlap': { spot: 50815.00, charm: 90, vanna: 1.0 },
+            'comex-settle': { spot: 50760.79, charm: 150, vanna: 0.0 },
+          },
+        },
+      };
+
+      const VAULT_STORAGE_KEY = 'dtbge_multi_asset_vault_v3';
+      const ALARM_CONFIG_STORAGE_KEY = 'dtbge_alarm_cfg_v1';
+      const ALARM_COOLDOWN_MS = 60000;
+      const SEASONAL_REGIMES = {
+        WINTER: {
+          id: 'WINTER',
+          badgeText: 'WINTER REGIME • EST/GMT',
+          shortLabel: 'WINTER (EST UTC-5 / GMT UTC+0)',
+          windows: [
+            {
+              id: 'asia-open',
+              timeStr: '02:00 EAT',
+              nativeTimeStr: '18:00 EST / 23:00 GMT',
+              hour: 2,
+              minute: 0,
+              shortTitle: 'Asia / Globex Open',
+              fullName: '02:00 EAT — Asia / CME Globex Reopen (18:00 EST / 23:00 GMT)',
+            },
+            {
+              id: 'ldn-open',
+              timeStr: '11:00 EAT',
+              nativeTimeStr: '08:00 GMT / 03:00 EST',
+              hour: 11,
+              minute: 0,
+              shortTitle: 'London Open',
+              fullName: '11:00 EAT — London Session Open (08:00 GMT / 03:00 EST)',
+            },
+            {
+              id: 'ny-overlap',
+              timeStr: '16:00 EAT',
+              nativeTimeStr: '08:00 EST / 13:00 GMT',
+              hour: 16,
+              minute: 0,
+              shortTitle: 'LDN–NY Overlap',
+              fullName: '16:00 EAT — NY Pre-Market & London–NY Overlap (08:00 EST / 13:00 GMT)',
+            },
+            {
+              id: 'comex-settle',
+              timeStr: '21:30 EAT',
+              nativeTimeStr: '13:30 EST / 18:30 GMT',
+              hour: 21,
+              minute: 30,
+              shortTitle: 'US Settlement',
+              fullName: '21:30 EAT — US / COMEX Afternoon Settlement (13:30 EST / 18:30 GMT)',
+            },
+          ],
+        },
+        SUMMER: {
+          id: 'SUMMER',
+          badgeText: 'SUMMER REGIME • EDT/BST',
+          shortLabel: 'SUMMER (EDT UTC-4 / BST UTC+1)',
+          windows: [
+            {
+              id: 'asia-open',
+              timeStr: '01:00 EAT',
+              nativeTimeStr: '18:00 EDT / 23:00 BST',
+              hour: 1,
+              minute: 0,
+              shortTitle: 'Asia / Globex Open',
+              fullName: '01:00 EAT — Asia / CME Globex Reopen (18:00 EDT / 23:00 BST)',
+            },
+            {
+              id: 'ldn-open',
+              timeStr: '10:00 EAT',
+              nativeTimeStr: '08:00 BST / 03:00 EDT',
+              hour: 10,
+              minute: 0,
+              shortTitle: 'London Open',
+              fullName: '10:00 EAT — London Session Open (08:00 BST / 03:00 EDT)',
+            },
+            {
+              id: 'ny-overlap',
+              timeStr: '15:00 EAT',
+              nativeTimeStr: '08:00 EDT / 13:00 BST',
+              hour: 15,
+              minute: 0,
+              shortTitle: 'LDN–NY Overlap',
+              fullName: '15:00 EAT — NY Pre-Market & London–NY Overlap (08:00 EDT / 13:00 BST)',
+            },
+            {
+              id: 'comex-settle',
+              timeStr: '20:30 EAT',
+              nativeTimeStr: '13:30 EDT / 18:30 BST',
+              hour: 20,
+              minute: 30,
+              shortTitle: 'US Settlement',
+              fullName: '20:30 EAT — US / COMEX Afternoon Settlement (13:30 EDT / 18:30 BST)',
+            },
+          ],
+        },
+        TRANSITION: {
+          id: 'TRANSITION',
+          badgeText: 'TRANSITION REGIME • EDT/GMT',
+          shortLabel: 'TRANSITION (US EDT UTC-4 / UK GMT UTC+0)',
+          windows: [
+            {
+              id: 'asia-open',
+              timeStr: '01:00 EAT',
+              nativeTimeStr: '18:00 EDT / 22:00 GMT',
+              hour: 1,
+              minute: 0,
+              shortTitle: 'Asia / Globex Open',
+              fullName: '01:00 EAT — Asia / CME Globex Reopen (18:00 EDT / 22:00 GMT)',
+            },
+            {
+              id: 'ldn-open',
+              timeStr: '11:00 EAT',
+              nativeTimeStr: '08:00 GMT / 04:00 EDT',
+              hour: 11,
+              minute: 0,
+              shortTitle: 'London Open',
+              fullName: '11:00 EAT — London Session Open (08:00 GMT / 04:00 EDT)',
+            },
+            {
+              id: 'ny-overlap',
+              timeStr: '15:00 EAT',
+              nativeTimeStr: '08:00 EDT / 12:00 GMT',
+              hour: 15,
+              minute: 0,
+              shortTitle: 'LDN–NY Overlap',
+              fullName: '15:00 EAT — NY Pre-Market & London–NY Overlap (08:00 EDT / 12:00 GMT)',
+            },
+            {
+              id: 'comex-settle',
+              timeStr: '20:30 EAT',
+              nativeTimeStr: '13:30 EDT / 17:30 GMT',
+              hour: 20,
+              minute: 30,
+              shortTitle: 'US Settlement',
+              fullName: '20:30 EAT — US / COMEX Afternoon Settlement (13:30 EDT / 17:30 GMT)',
+            },
+          ],
+        },
+      };
+
+      const state = {
+        activeAsset: 'XAUUSD',
+        spotByAsset: {
+          XAUUSD: INSTRUMENTS.XAUUSD.defaultSpot,
+          BTCUSD: INSTRUMENTS.BTCUSD.defaultSpot,
+          NASDAQ: INSTRUMENTS.NASDAQ.defaultSpot,
+          US100: INSTRUMENTS.US100.defaultSpot,
+          US30: INSTRUMENTS.US30.defaultSpot,
+        },
+        liveStatusByAsset: {
+          XAUUSD: false,
+          BTCUSD: false,
+          NASDAQ: false,
+          US100: false,
+          US30: false,
+        },
+        spot: INSTRUMENTS.XAUUSD.defaultSpot,
+        minStrike: 3745,
+        maxStrike: 3830,
+        strikeStep: 5,
+        charmMinutes: 0,
+        vannaShift: 0,
+        renderMode: 'solid',
+        camView: 'oblique',
+        yaw: -0.58,
+        pitch: 0.56,
+        zoom: 1.0,
+        activeTab: 'topology', // 'topology' | 'sr-zones' | 'vault'
+        selectedNodeId: null,
+        selectedSrZone: null,
+        selectedVaultZone: null,
+        regimeOverride: 'AUTO', // 'AUTO' | 'WINTER' | 'SUMMER' | 'TRANSITION'
+        selectedVaultWindowId: 'asia-open',
+        vaultSnapshots: {},
+        lastAutoTriggerKey: '',
+        pulseIntensity: 0,
+        pulseNodeId: 'fault-ridge',
+        alarmArmed: true,
+        alarmScope: 'ALL', // 'ALL' | 'LIVE_SR' | 'VAULT_ONLY'
+        alarmBufferMult: 1.0,
+        alarmTone: 'CHIME', // 'CHIME' | 'SONAR' | 'SIREN'
+        alarmCooldowns: {},
+        alarmInsideState: {},
+        alarmHistory: [],
+        activeAlarmBanner: null,
+        alarmRingInterval: null,
+        nodes: [],
+        corridors: [],
+        srZones: { resistance: [], support: [] },
+        alerts: [],
+      };
+
+      function getActiveInstrument() {
+        return INSTRUMENTS[state.activeAsset] || INSTRUMENTS.XAUUSD;
+      }
+
+      function roundToStep(val, step) {
+        return Math.round(val / step) * step;
+      }
+
+      // --- 2. EAT (UTC+3) CLOCK & ASTRONOMICAL/CALENDAR DST REGIME DETECTOR ---
+      function getNthSundayOfMonthUTC(year, monthIndex, nth) {
+        const firstDay = new Date(Date.UTC(year, monthIndex, 1));
+        const dayOfWeek = firstDay.getUTCDay(); // 0 = Sun
+        const offset = (7 - dayOfWeek) % 7;
+        return 1 + offset + (nth - 1) * 7;
+      }
+
+      function getLastSundayOfMonthUTC(year, monthIndex) {
+        const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0));
+        const dayOfWeek = lastDay.getUTCDay();
+        return lastDay.getUTCDate() - dayOfWeek;
+      }
+
+      function detectCalendarDstRegime(utcDate) {
+        const year = utcDate.getUTCFullYear();
+        const usStart = Date.UTC(year, 2, getNthSundayOfMonthUTC(year, 2, 2), 7, 0, 0);
+        const usEnd = Date.UTC(year, 10, getNthSundayOfMonthUTC(year, 10, 1), 6, 0, 0);
+        const ukStart = Date.UTC(year, 2, getLastSundayOfMonthUTC(year, 2), 1, 0, 0);
+        const ukEnd = Date.UTC(year, 9, getLastSundayOfMonthUTC(year, 9), 1, 0, 0);
+        const nowMs = utcDate.getTime();
+        const isUsEdt = nowMs >= usStart && nowMs < usEnd;
+        const isUkBst = nowMs >= ukStart && nowMs < ukEnd;
+
+        if (isUsEdt && isUkBst) return 'SUMMER';
+        if (isUsEdt && !isUkBst) return 'TRANSITION';
+        return 'WINTER';
+      }
+
+      function getEffectiveRegimeId(utcDate) {
+        if (state.regimeOverride && state.regimeOverride !== 'AUTO' && SEASONAL_REGIMES[state.regimeOverride]) {
+          return state.regimeOverride;
+        }
+        return detectCalendarDstRegime(utcDate);
+      }
+
+      function getEatNow() {
+        const utcDate = new Date();
+        const eatMs = utcDate.getTime() + 3 * 3600 * 1000;
+        const eatDate = new Date(eatMs);
+        const yyyy = eatDate.getUTCFullYear();
+        const mm = String(eatDate.getUTCMonth() + 1).padStart(2, '0');
+        const dd = String(eatDate.getUTCDate()).padStart(2, '0');
+        const hours = eatDate.getUTCHours();
+        const minutes = eatDate.getUTCMinutes();
+        const seconds = eatDate.getUTCSeconds();
+
+        return {
+          utcDate,
+          dateStr: `${yyyy}-${mm}-${dd}`,
+          timeStr: `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')} EAT`,
+          hours,
+          minutes,
+          seconds,
+          totalMinutes: hours * 60 + minutes,
+        };
+      }
+
+      function getCurrentAndNextWindow(eatNow) {
+        const regimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const windows = SEASONAL_REGIMES[regimeId].windows;
+        const nowTotalSecs = eatNow.hours * 3600 + eatNow.minutes * 60 + eatNow.seconds;
+
+        let activeWin = windows[windows.length - 1];
+        let nextWin = windows[0];
+        let diffSecs = (24 * 3600 - nowTotalSecs) + (windows[0].hour * 3600 + windows[0].minute * 60);
+
+        for (let i = 0; i < windows.length; i++) {
+          const wSecs = windows[i].hour * 3600 + windows[i].minute * 60;
+          if (nowTotalSecs >= wSecs) {
+            activeWin = windows[i];
+          } else {
+            nextWin = windows[i];
+            diffSecs = wSecs - nowTotalSecs;
+            break;
+          }
+        }
+
+        const remH = String(Math.floor(diffSecs / 3600)).padStart(2, '0');
+        const remM = String(Math.floor((diffSecs % 3600) / 60)).padStart(2, '0');
+        return {
+          activeWin,
+          nextWin,
+          countdownStr: `${remH}h ${remM}m`,
+        };
+      }
+
+      // --- 3. BUILD DYNAMIC DEALER TOPOLOGY & NODES FOR ANY INSTRUMENT ---
+      function buildTopologyData(spot, assetId = state.activeAsset) {
+        const inst = INSTRUMENTS[assetId] || INSTRUMENTS.XAUUSD;
+        const step = inst.step;
+        state.strikeStep = step;
+
+        const anchor = roundToStep(spot, step);
+        state.minStrike = anchor - step * 8;
+        state.maxStrike = anchor + step * 9;
+
+        const sDeepPut = anchor - step * 6;
+        const sPutBasin = anchor - step * 4;
+        const sEtfBasin = anchor - step * 2;
+        const sPinHub = anchor;
+        const rEtfRidge = anchor + step * 2;
+        const rFaultRidge = anchor + step * 3;
+        const rApexWall = anchor + step * 7;
+
+        const etfPutStrike = Math.round(sPutBasin / inst.proxyRatio);
+        const etfCallStrike = Math.round(rEtfRidge / inst.proxyRatio);
+
+        state.nodes = [
+          {
+            id: 'deep-put',
+            name: `${inst.proxyTicker} ${etfPutStrike - 1}P Institutional Floor`,
+            shortName: `Deep Put ${sDeepPut}`,
+            strike: sDeepPut,
+            zNorm: 0.55,
+            type: 'SINK',
+            venue: inst.venues.deep,
+            baseStress: 34,
+            baseElevation: -0.78,
+            desc: `${inst.id} tail-hedge put floor (${inst.proxyTicker} ${inst.proxyRatio}x parity); heavy passive dealer bid support.`,
+          },
+          {
+            id: 'put-basin',
+            name: `${inst.id} ${sPutBasin} Put Liquidity Basin`,
+            shortName: `Put Basin ${sPutBasin}`,
+            strike: sPutBasin,
+            zNorm: -0.35,
+            type: 'SINK',
+            venue: inst.venues.put,
+            baseStress: 44,
+            baseElevation: -0.95,
+            desc: `Primary positive-gamma sink; market makers buy dips into ${sPutBasin} to re-delta hedge.`,
+          },
+          {
+            id: 'etf-sink',
+            name: `${inst.proxyTicker} ${etfPutStrike}P -> ${sEtfBasin} Arb`,
+            shortName: `${inst.proxyTicker} ${etfPutStrike}P Arb`,
+            strike: sEtfBasin,
+            zNorm: 0.30,
+            type: 'SINK',
+            venue: inst.venues.etf,
+            baseStress: 52,
+            baseElevation: -0.58,
+            desc: `Translated ${inst.proxyTicker} ${etfPutStrike}P strike (${inst.proxyRatio}x ratio); ETF creation arbitrage absorbs pullbacks.`,
+          },
+          {
+            id: 'pin-magnet',
+            name: `${inst.id} Pin Magnet (${sPinHub})`,
+            shortName: `Pin Hub ${sPinHub}`,
+            strike: sPinHub,
+            zNorm: -0.12,
+            type: 'SINK',
+            venue: inst.venues.pin,
+            baseStress: 63,
+            baseElevation: -0.32,
+            desc: `High-volume clearing equilibrium pinning ${inst.id} near ${spot.toFixed(2)}.`,
+          },
+          {
+            id: 'etf-call',
+            name: `${inst.proxyTicker} ${etfCallStrike}C -> ${rEtfRidge} Ridge`,
+            shortName: `${inst.proxyTicker} ${etfCallStrike}C Ridge`,
+            strike: rEtfRidge,
+            zNorm: 0.25,
+            type: 'FAULT',
+            venue: inst.venues.etf,
+            baseStress: 78,
+            baseElevation: 0.62,
+            desc: `Translated ${inst.proxyTicker} ${etfCallStrike}C short-vanna inflection; IV uptick accelerates upside delta buying.`,
+          },
+          {
+            id: 'fault-ridge',
+            name: `${inst.id} ${rFaultRidge} Fault Cliff`,
+            shortName: `Fault ${rFaultRidge}`,
+            strike: rFaultRidge,
+            zNorm: -0.25,
+            type: 'FAULT',
+            venue: inst.venues.fault,
+            baseStress: 91,
+            baseElevation: 0.96,
+            desc: `Steep negative-gamma fault ridge; clean break above ${rFaultRidge} forces dealer buy-stop chasing.`,
+          },
+          {
+            id: 'apex-wall',
+            name: `${inst.id} Prime Gamma Wall (${rApexWall})`,
+            shortName: `Prime Wall ${rApexWall}`,
+            strike: rApexWall,
+            zNorm: 0.45,
+            type: 'FAULT',
+            venue: inst.venues.apex,
+            baseStress: 95,
+            baseElevation: 1.15,
+            desc: `Major OTC knockout barrier & short-call concentration; extreme balance-sheet strain zone.`,
+          },
+        ];
+
+        state.corridors = [
+          { from: 'put-basin', to: 'pin-magnet', flow: 'BUY' },
+          { from: 'etf-sink', to: 'pin-magnet', flow: 'BUY' },
+          { from: 'pin-magnet', to: 'etf-call', flow: 'BUY' },
+          { from: 'etf-call', to: 'fault-ridge', flow: 'BUY' },
+          { from: 'fault-ridge', to: 'apex-wall', flow: 'BUY' },
+          { from: 'pin-magnet', to: 'put-basin', flow: 'SELL' },
+        ];
+
+        state.alerts = [
+          {
+            id: 'al-1',
+            tag: 'FAULT',
+            tagClass: 'tag-fault',
+            time: inst.id,
+            title: `Fault Proximity: ${rFaultRidge}.00 Ridge`,
+            desc: `${inst.id} Spot (${spot.toFixed(2)}) sits ${(rFaultRidge - spot).toFixed(2)} pts below negative-gamma cliff.`,
+            nodeId: 'fault-ridge',
+          },
+          {
+            id: 'al-2',
+            tag: 'CORRIDOR',
+            tagClass: 'tag-warn',
+            time: `${inst.proxyTicker} ${inst.proxyRatio}x`,
+            title: `Cross-Venue Delta Spill (${rEtfRidge} -> ${rFaultRidge})`,
+            desc: `${inst.proxyTicker} ${etfCallStrike}C hedging flows routing directly into ${inst.id} order books.`,
+            nodeId: 'etf-call',
+          },
+          {
+            id: 'al-3',
+            tag: 'BASIN',
+            tagClass: 'tag-sink',
+            time: 'SUPPORT',
+            title: `Institutional Put Cushion @ ${sPutBasin}.00`,
+            desc: `Positive-gamma basin (${(spot - sPutBasin).toFixed(2)} pts below spot) dampening downside volatility.`,
+            nodeId: 'put-basin',
+          },
+        ];
+      }
+
+      function getNodeMetrics(node, charmMins = state.charmMinutes, vannaVol = state.vannaShift) {
+        const charmFactor = charmMins / 240;
+        const vannaFactor = vannaVol / 5;
+        const isFault = node.type === 'FAULT';
+
+        const stressDelta = isFault
+          ? charmFactor * 6 + vannaFactor * 8
+          : charmFactor * 4 - vannaFactor * 5;
+
+        const stress = Math.max(15, Math.min(99, Math.round(node.baseStress + stressDelta)));
+        const elevMult = 1 + (isFault ? charmFactor * 0.25 + vannaFactor * 0.3 : charmFactor * 0.15 - vannaFactor * 0.2);
+        const elevation = node.baseElevation * Math.max(0.45, elevMult);
+
+        return { stress, elevation };
+      }
+
+      function buildTempNodesForAsset(spot, assetId) {
+        const inst = INSTRUMENTS[assetId] || INSTRUMENTS.XAUUSD;
+        const step = inst.step;
+        const anchor = roundToStep(spot, step);
+        const sDeepPut = anchor - step * 6;
+        const sPutBasin = anchor - step * 4;
+        const sEtfBasin = anchor - step * 2;
+        const sPinHub = anchor;
+        const rEtfRidge = anchor + step * 2;
+        const rFaultRidge = anchor + step * 3;
+        const rApexWall = anchor + step * 7;
+        const etfPutStrike = Math.round(sPutBasin / inst.proxyRatio);
+        const etfCallStrike = Math.round(rEtfRidge / inst.proxyRatio);
+
+        return [
+          {
+            id: 'deep-put',
+            name: `${inst.proxyTicker} ${etfPutStrike - 1}P Institutional Floor`,
+            strike: sDeepPut,
+            type: 'SINK',
+            venue: inst.venues.deep,
+            baseStress: 34,
+            baseElevation: -0.78,
+          },
+          {
+            id: 'put-basin',
+            name: `${inst.id} ${sPutBasin} Put Liquidity Basin`,
+            strike: sPutBasin,
+            type: 'SINK',
+            venue: inst.venues.put,
+            baseStress: 44,
+            baseElevation: -0.95,
+          },
+          {
+            id: 'etf-sink',
+            name: `${inst.proxyTicker} ${etfPutStrike}P -> ${sEtfBasin} Arb`,
+            strike: sEtfBasin,
+            type: 'SINK',
+            venue: inst.venues.etf,
+            baseStress: 52,
+            baseElevation: -0.58,
+          },
+          {
+            id: 'pin-magnet',
+            name: `${inst.id} Pin Magnet (${sPinHub})`,
+            strike: sPinHub,
+            type: 'SINK',
+            venue: inst.venues.pin,
+            baseStress: 63,
+            baseElevation: -0.32,
+          },
+          {
+            id: 'etf-call',
+            name: `${inst.proxyTicker} ${etfCallStrike}C -> ${rEtfRidge} Ridge`,
+            strike: rEtfRidge,
+            type: 'FAULT',
+            venue: inst.venues.etf,
+            baseStress: 78,
+            baseElevation: 0.62,
+          },
+          {
+            id: 'fault-ridge',
+            name: `${inst.id} ${rFaultRidge} Fault Cliff`,
+            strike: rFaultRidge,
+            type: 'FAULT',
+            venue: inst.venues.fault,
+            baseStress: 91,
+            baseElevation: 0.96,
+          },
+          {
+            id: 'apex-wall',
+            name: `${inst.id} Prime Gamma Wall (${rApexWall})`,
+            strike: rApexWall,
+            type: 'FAULT',
+            venue: inst.venues.apex,
+            baseStress: 95,
+            baseElevation: 1.15,
+          },
+        ];
+      }
+
+      function calculateSrZonesForParams(spot, charmMins, vannaVol, assetId = state.activeAsset) {
+        const inst = INSTRUMENTS[assetId] || INSTRUMENTS.XAUUSD;
+        const step = inst.step;
+        const anchor = roundToStep(spot, step);
+        const charmSkew = (charmMins / 240) * (step * 0.3);
+        const vannaSkew = vannaVol * (step * 0.12);
+
+        const r1Mid = +(anchor + step * 2 + vannaSkew).toFixed(2);
+        const r2Mid = +(anchor + step * 3 + charmSkew + vannaSkew).toFixed(2);
+        const r3Mid = +(anchor + step * 7 + charmSkew * 1.5).toFixed(2);
+
+        const s1Mid = +(anchor - step * 2 + vannaSkew * 0.5).toFixed(2);
+        const s2Mid = +(anchor - step * 4 - charmSkew * 0.5).toFixed(2);
+        const s3Mid = +(anchor - step * 6 - charmSkew).toFixed(2);
+
+        const refNodes =
+          assetId === state.activeAsset && state.nodes.length >= 7
+            ? state.nodes
+            : buildTempNodesForAsset(spot, assetId);
+
+        const nR1 = getNodeMetrics(refNodes[4], charmMins, vannaVol);
+        const nR2 = getNodeMetrics(refNodes[5], charmMins, vannaVol);
+        const nR3 = getNodeMetrics(refNodes[6], charmMins, vannaVol);
+
+        const nS1 = getNodeMetrics(refNodes[2], charmMins, vannaVol);
+        const nS2 = getNodeMetrics(refNodes[1], charmMins, vannaVol);
+        const nS3 = getNodeMetrics(refNodes[0], charmMins, vannaVol);
+
+        return {
+          resistance: [
+            {
+              code: 'R3',
+              kind: 'RES',
+              mid: r3Mid,
+              low: +(r3Mid - inst.bandHalfMajor).toFixed(2),
+              high: +(r3Mid + inst.bandHalfMajor).toFixed(2),
+              label: `${inst.id} Prime Gamma Wall (${r3Mid.toFixed(0)})`,
+              venue: inst.venues.apex,
+              stress: nR3.stress,
+              nodeId: 'apex-wall',
+              desc: `Major knockout barrier & short-call apex on ${inst.id}; heavy supply wall unless squeeze triggers.`,
+            },
+            {
+              code: 'R2',
+              kind: 'RES',
+              mid: r2Mid,
+              low: +(r2Mid - inst.bandHalfMid).toFixed(2),
+              high: +(r2Mid + inst.bandHalfMid).toFixed(2),
+              label: `${inst.id} Fault Ridge (${r2Mid.toFixed(0)})`,
+              venue: inst.venues.fault,
+              stress: nR2.stress,
+              nodeId: 'fault-ridge',
+              desc: 'Primary negative-gamma inflection; dealers flip to aggressive buy-hedging on sustained break.',
+            },
+            {
+              code: 'R1',
+              kind: 'RES',
+              mid: r1Mid,
+              low: +(r1Mid - inst.bandHalfMinor).toFixed(2),
+              high: +(r1Mid + inst.bandHalfMinor).toFixed(2),
+              label: `${inst.proxyTicker} Call Spill (${r1Mid.toFixed(0)})`,
+              venue: `${inst.proxyTicker} (${inst.proxyRatio}x)`,
+              stress: nR1.stress,
+              nodeId: 'etf-call',
+              desc: 'Immediate intraday call-overwriting resistance; initial dealer supply fade zone.',
+            },
+          ],
+          support: [
+            {
+              code: 'S1',
+              kind: 'SUP',
+              mid: s1Mid,
+              low: +(s1Mid - inst.bandHalfMinor).toFixed(2),
+              high: +(s1Mid + inst.bandHalfMinor).toFixed(2),
+              label: `${inst.proxyTicker} Put Arb (${s1Mid.toFixed(0)})`,
+              venue: `${inst.proxyTicker} (${inst.proxyRatio}x)`,
+              stress: nS1.stress,
+              nodeId: 'etf-sink',
+              desc: 'Immediate positive-gamma cushion; ETF creation desks absorb shallow intraday dips.',
+            },
+            {
+              code: 'S2',
+              kind: 'SUP',
+              mid: s2Mid,
+              low: +(s2Mid - inst.bandHalfMid).toFixed(2),
+              high: +(s2Mid + inst.bandHalfMid).toFixed(2),
+              label: `${inst.id} Put Basin (${s2Mid.toFixed(0)})`,
+              venue: inst.venues.put,
+              stress: nS2.stress,
+              nodeId: 'put-basin',
+              desc: 'Deep institutional liquidity sink; high probability mean-reversion & dealer buy-back zone.',
+            },
+            {
+              code: 'S3',
+              kind: 'SUP',
+              mid: s3Mid,
+              low: +(s3Mid - inst.bandHalfMajor).toFixed(2),
+              high: +(s3Mid + inst.bandHalfMajor).toFixed(2),
+              label: `${inst.id} Deep Put Floor (${s3Mid.toFixed(0)})`,
+              venue: inst.venues.deep,
+              stress: nS3.stress,
+              nodeId: 'deep-put',
+              desc: `Macro institutional put wall anchoring multi-session ${inst.id} downside structure.`,
+            },
+          ],
+        };
+      }
+
+      function computeLiveSrZones() {
+        state.srZones = calculateSrZonesForParams(state.spot, state.charmMinutes, state.vannaShift, state.activeAsset);
+      }
+
+      // --- 4. PER-INSTRUMENT DST-AWARE SESSION VAULT STORAGE & AUTO-FREEZE ---
+      const memoryStorageFallback = {};
+
+      function safeGetStorage(key) {
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            return window.localStorage.getItem(key);
+          }
+        } catch (err) {}
+        return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key)
+          ? memoryStorageFallback[key]
+          : null;
+      }
+
+      function safeSetStorage(key, value) {
+        memoryStorageFallback[key] = value;
+        try {
+          if (typeof window !== 'undefined' && window.localStorage) {
+            window.localStorage.setItem(key, value);
+          }
+        } catch (err) {}
+      }
+
+      function getVaultKey(assetId, dateStr, regimeId, windowId) {
+        return `${assetId}__${dateStr}__${regimeId}__${windowId}`;
+      }
+
+      function getSnapshotForWindow(assetId, dateStr, regimeId, winObj) {
+        const inst = INSTRUMENTS[assetId] || INSTRUMENTS.XAUUSD;
+        const key = getVaultKey(assetId, dateStr, regimeId, winObj.id);
+        if (state.vaultSnapshots[key] && state.vaultSnapshots[key].zones) {
+          return state.vaultSnapshots[key];
+        }
+        const preset = inst.windowPresets[winObj.id] || { spot: inst.defaultSpot, charm: 0, vanna: 0 };
+        const zones = calculateSrZonesForParams(preset.spot, preset.charm, preset.vanna, assetId);
+        const regimeObj = SEASONAL_REGIMES[regimeId];
+        const snap = {
+          storageKey: key,
+          assetId,
+          regimeId,
+          regimeBadge: regimeObj.badgeText,
+          windowId: winObj.id,
+          windowTimeStr: winObj.timeStr,
+          nativeTimeStr: winObj.nativeTimeStr,
+          windowFullName: winObj.fullName,
+          frozenAtEat: `${dateStr} ${winObj.timeStr}`,
+          spotAtFreeze: preset.spot,
+          charmAtFreeze: preset.charm,
+          vannaAtFreeze: preset.vanna,
+          status: 'FROZEN / LOCKED',
+          source: `${assetId} ${regimeId} CHECKPOINT`,
+          zones,
+        };
+        state.vaultSnapshots[key] = snap;
+        saveVaultSnapshots();
+        return snap;
+      }
+
+      function loadVaultSnapshots() {
+        let saved = {};
+        try {
+          const raw = safeGetStorage(VAULT_STORAGE_KEY);
+          if (raw) saved = JSON.parse(raw);
+        } catch (err) {}
+        state.vaultSnapshots = saved && typeof saved === 'object' ? saved : {};
+
+        const eatNow = getEatNow();
+        Object.keys(INSTRUMENTS).forEach((assetId) => {
+          Object.keys(SEASONAL_REGIMES).forEach((regId) => {
+            SEASONAL_REGIMES[regId].windows.forEach((win) => {
+              getSnapshotForWindow(assetId, eatNow.dateStr, regId, win);
+            });
+          });
+        });
+      }
+
+      function saveVaultSnapshots() {
+        try {
+          safeSetStorage(VAULT_STORAGE_KEY, JSON.stringify(state.vaultSnapshots));
+        } catch (err) {}
+      }
+
+      function captureAndFreezeSlot(assetId, windowId, sourceTag, useLiveParams) {
+        const inst = INSTRUMENTS[assetId] || INSTRUMENTS.XAUUSD;
+        const eatNow = getEatNow();
+        const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const regimeObj = SEASONAL_REGIMES[effectiveRegimeId];
+        const winObj = regimeObj.windows.find((w) => w.id === windowId) || regimeObj.windows[0];
+        const key = getVaultKey(assetId, eatNow.dateStr, effectiveRegimeId, winObj.id);
+
+        const preset = inst.windowPresets[winObj.id] || { spot: inst.defaultSpot, charm: 0, vanna: 0 };
+        const spotVal = useLiveParams ? state.spot : preset.spot;
+        const charmVal = useLiveParams ? state.charmMinutes : preset.charm;
+        const vannaVal = useLiveParams ? state.vannaShift : preset.vanna;
+
+        const zones = calculateSrZonesForParams(spotVal, charmVal, vannaVal, assetId);
+        state.vaultSnapshots[key] = {
+          storageKey: key,
+          assetId,
+          regimeId: effectiveRegimeId,
+          regimeBadge: regimeObj.badgeText,
+          windowId: winObj.id,
+          windowTimeStr: winObj.timeStr,
+          nativeTimeStr: winObj.nativeTimeStr,
+          windowFullName: winObj.fullName,
+          frozenAtEat: useLiveParams ? `${eatNow.dateStr} ${eatNow.timeStr}` : `${eatNow.dateStr} ${winObj.timeStr}`,
+          spotAtFreeze: spotVal,
+          charmAtFreeze: charmVal,
+          vannaAtFreeze: vannaVal,
+          status: useLiveParams ? 'FROZEN // LIVE LOCK' : 'FROZEN / LOCKED',
+          source: sourceTag,
+          zones,
+        };
+        saveVaultSnapshots();
+        return state.vaultSnapshots[key];
+      }
+
+      function checkAutoSessionCheckpoint() {
+        const eatNow = getEatNow();
+        const calendarRegimeId = detectCalendarDstRegime(eatNow.utcDate);
+        const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const regimeObj = SEASONAL_REGIMES[effectiveRegimeId];
+        const { activeWin, nextWin, countdownStr } = getCurrentAndNextWindow(eatNow);
+
+        const clockEl = document.getElementById('eat-clock-display');
+        if (clockEl) clockEl.textContent = eatNow.timeStr;
+
+        const cdEl = document.getElementById('next-window-countdown');
+        if (cdEl) cdEl.textContent = `NEXT: ${nextWin.timeStr} in ${countdownStr}`;
+
+        const actWinEl = document.getElementById('active-window-label');
+        if (actWinEl) actWinEl.textContent = `ACTIVE VAULT: ${activeWin.timeStr} (${activeWin.shortTitle.toUpperCase()})`;
+
+        const regBadgeEl = document.getElementById('active-regime-badge');
+        if (regBadgeEl) regBadgeEl.textContent = regimeObj.badgeText;
+
+        const calLabelEl = document.getElementById('dst-auto-detected-label');
+        if (calLabelEl) calLabelEl.textContent = `CALENDAR: ${calendarRegimeId}`;
+
+        ['WINTER', 'SUMMER', 'TRANSITION'].forEach((colReg) => {
+          const isMatch = colReg === effectiveRegimeId;
+          const thEl = document.getElementById(`th-${colReg.toLowerCase()}`);
+          if (thEl) thEl.classList.toggle('dst-col-active', isMatch);
+          document.querySelectorAll(`[data-col="${colReg}"]`).forEach((td) => {
+            td.classList.toggle('dst-col-active', isMatch);
+          });
+        });
+
+        const triggerKey = `${state.activeAsset}__${eatNow.dateStr}__${effectiveRegimeId}__${activeWin.id}`;
+        if (
+          eatNow.hours === activeWin.hour &&
+          eatNow.minutes === activeWin.minute &&
+          state.lastAutoTriggerKey !== triggerKey
+        ) {
+          state.lastAutoTriggerKey = triggerKey;
+          captureAndFreezeSlot(state.activeAsset, activeWin.id, `AUTO (${effectiveRegimeId})`, true);
+          state.selectedVaultWindowId = activeWin.id;
+          renderSessionVault();
+          showToast(`❄ Auto-Froze ${state.activeAsset} ${activeWin.timeStr} (${effectiveRegimeId})`);
+        }
+      }
+
+      // --- 4B. WEB AUDIO API SYNTHESIZED ALARM ENGINE & PROXIMITY DETECTOR ---
+      let sharedAudioCtx = null;
+
+      function ensureAudioContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!sharedAudioCtx) {
+            sharedAudioCtx = new AudioCtx();
+          }
+          if (sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume();
+          }
+          return sharedAudioCtx;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function playAlarmSound(tonePreset = state.alarmTone) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime;
+          if (tonePreset === 'SONAR') {
+            // Dual high-clarity submarine sonar ping
+            [0, 0.28].forEach((offset, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(idx === 0 ? 1180 : 1480, now + offset);
+              gain.gain.setValueAtTime(0.001, now + offset);
+              gain.gain.exponentialRampToValueAtTime(0.28, now + offset + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.24);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.26);
+            });
+          } else if (tonePreset === 'SIREN') {
+            // Urgent two-step institutional fault alert sweep
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(740, now);
+            osc.frequency.linearRampToValueAtTime(1120, now + 0.22);
+            osc.frequency.linearRampToValueAtTime(740, now + 0.44);
+            osc.frequency.linearRampToValueAtTime(1180, now + 0.66);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.26, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.74);
+          } else {
+            // Tactical Chime (3-note ascending institutional harmonic triad)
+            const freqs = [880, 1108.73, 1318.51];
+            freqs.forEach((f, idx) => {
+              const offset = idx * 0.14;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + offset);
+              gain.gain.setValueAtTime(0.001, now + offset);
+              gain.gain.exponentialRampToValueAtTime(0.24, now + offset + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.36);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + offset);
+              osc.stop(now + offset + 0.38);
+            });
+          }
+        } catch (err) {}
+      }
+
+      function triggerDeviceVibration() {
+        try {
+          if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+            navigator.vibrate([220, 100, 220, 100, 320]);
+          }
+        } catch (err) {}
+      }
+
+      function saveAlarmConfig() {
+        try {
+          safeSetStorage(
+            ALARM_CONFIG_STORAGE_KEY,
+            JSON.stringify({
+              alarmArmed: state.alarmArmed,
+              alarmScope: state.alarmScope,
+              alarmBufferMult: state.alarmBufferMult,
+              alarmTone: state.alarmTone,
+            })
+          );
+        } catch (err) {}
+      }
+
+      function loadAlarmConfig() {
+        try {
+          const raw = safeGetStorage(ALARM_CONFIG_STORAGE_KEY);
+          if (!raw) return;
+          const cfg = JSON.parse(raw);
+          if (typeof cfg.alarmArmed === 'boolean') state.alarmArmed = cfg.alarmArmed;
+          if (cfg.alarmScope) state.alarmScope = cfg.alarmScope;
+          if (Number.isFinite(cfg.alarmBufferMult)) state.alarmBufferMult = cfg.alarmBufferMult;
+          if (cfg.alarmTone) state.alarmTone = cfg.alarmTone;
+        } catch (err) {}
+      }
+
+      function stopAlarmRingLoop() {
+        if (state.alarmRingInterval) {
+          clearInterval(state.alarmRingInterval);
+          state.alarmRingInterval = null;
+        }
+      }
+
+      function acknowledgeActiveAlarm() {
+        stopAlarmRingLoop();
+        state.activeAlarmBanner = null;
+        const banner = document.getElementById('alarm-alert-banner');
+        if (banner) banner.classList.add('hidden');
+      }
+
+      function updateAlarmUiControls() {
+        const inst = getActiveInstrument();
+        const effBuffer = +(inst.alarmBaseBuffer * state.alarmBufferMult).toFixed(2);
+
+        const topBtn = document.getElementById('alarm-arm-btn');
+        const topDot = document.getElementById('alarm-arm-dot');
+        const topLbl = document.getElementById('alarm-arm-label');
+        if (topBtn && topDot && topLbl) {
+          topBtn.classList.toggle('muted', !state.alarmArmed);
+          topDot.classList.toggle('crimson', !state.alarmArmed);
+          topLbl.textContent = state.alarmArmed ? 'ALARM: ARMED' : 'ALARM: MUTED';
+        }
+
+        const pBtn = document.getElementById('panel-alarm-arm-btn');
+        const pDot = document.getElementById('panel-alarm-dot');
+        const pLbl = document.getElementById('panel-alarm-label');
+        if (pBtn && pDot && pLbl) {
+          pBtn.classList.toggle('muted', !state.alarmArmed);
+          pDot.classList.toggle('crimson', !state.alarmArmed);
+          pLbl.textContent = state.alarmArmed ? 'ARMED (AUDIO + VIBRATE)' : 'MUTED (VISUAL LOG ONLY)';
+        }
+
+        const threshEl = document.getElementById('alarm-threshold-summary');
+        if (threshEl) {
+          threshEl.textContent = `${inst.id} PROXIMITY BUFFER: ±${effBuffer} PTS (${state.alarmBufferMult.toFixed(1)}x)`;
+        }
+
+        const scopeSel = document.getElementById('alarm-scope-select');
+        if (scopeSel) scopeSel.value = state.alarmScope;
+        const bufSel = document.getElementById('alarm-buffer-select');
+        if (bufSel) bufSel.value = state.alarmBufferMult.toFixed(1);
+        const toneSel = document.getElementById('alarm-tone-select');
+        if (toneSel) toneSel.value = state.alarmTone;
+
+        const count = state.alarmHistory.length;
+        ['top-alarm-count', 'rail-alarm-count'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.textContent = String(count);
+          el.classList.toggle('hidden', count === 0);
+        });
+      }
+
+      function renderAlarmHistory() {
+        const container = document.getElementById('alarm-history-list');
+        if (!container) return;
+        if (state.alarmHistory.length === 0) {
+          container.innerHTML = `
+            <div class="data-card" style="cursor:default; opacity:0.85;">
+              <div class="card-top">
+                <span class="card-name">No Proximity Alarms Triggered Yet</span>
+                <span class="tag tag-sink">MONITORING</span>
+              </div>
+              <div class="card-desc">When Spot enters any active Support, Resistance, Frozen Vault, or Fault Ridge buffer, the alarm rings automatically.</div>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.alarmHistory
+          .map(
+            (ev) => `
+            <div class="data-card" data-focus-alarm-id="${ev.id}">
+              <div class="card-top">
+                <span class="card-name">🚨 ${ev.assetId} ${ev.levelTag} @ ${ev.levelPrice.toFixed(2)}</span>
+                <span class="tag ${ev.badgeClass}">${ev.sourceType}</span>
+              </div>
+              <div class="card-meta">
+                <span>${ev.eatTime}</span>
+                <span>Spot: <strong style="color:#f8fafc;">${ev.spotAtTrigger.toFixed(2)}</strong> (Δ ${ev.distStr})</span>
+              </div>
+              <div class="card-desc">${ev.desc}</div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function buildMonitoredTargets(assetId) {
+        const targets = [];
+        const scope = state.alarmScope;
+
+        if (scope === 'ALL' || scope === 'LIVE_SR') {
+          computeLiveSrZones();
+          state.srZones.resistance.forEach((r) => {
+            targets.push({
+              key: `${assetId}:LIVE:${r.code}`,
+              assetId,
+              levelTag: `LIVE ${r.code}`,
+              sourceType: 'LIVE RESISTANCE',
+              badgeClass: 'tag-fault',
+              price: r.mid,
+              nodeId: r.nodeId,
+              srZone: r,
+              vaultZone: null,
+              desc: `${r.label} (${r.low.toFixed(2)} – ${r.high.toFixed(2)})`,
+            });
+          });
+          state.srZones.support.forEach((s) => {
+            targets.push({
+              key: `${assetId}:LIVE:${s.code}`,
+              assetId,
+              levelTag: `LIVE ${s.code}`,
+              sourceType: 'LIVE SUPPORT',
+              badgeClass: 'tag-sink',
+              price: s.mid,
+              nodeId: s.nodeId,
+              srZone: s,
+              vaultZone: null,
+              desc: `${s.label} (${s.low.toFixed(2)} – ${s.high.toFixed(2)})`,
+            });
+          });
+        }
+
+        if (scope === 'ALL' || scope === 'VAULT_ONLY') {
+          const eatNow = getEatNow();
+          const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+          const windows = SEASONAL_REGIMES[effectiveRegimeId].windows;
+          const winObj = windows.find((w) => w.id === state.selectedVaultWindowId) || windows[0];
+          const snap = getSnapshotForWindow(assetId, eatNow.dateStr, effectiveRegimeId, winObj);
+          if (snap && snap.zones) {
+            snap.zones.resistance.forEach((r) => {
+              targets.push({
+                key: `${assetId}:VAULT:${snap.windowId}:${r.code}`,
+                assetId,
+                levelTag: `FROZEN ${r.code} (${snap.windowTimeStr})`,
+                sourceType: 'FROZEN VAULT RES',
+                badgeClass: 'tag-gold',
+                price: r.mid,
+                nodeId: r.nodeId,
+                srZone: null,
+                vaultZone: {
+                  ...r,
+                  storageKey: snap.storageKey,
+                  windowId: snap.windowId,
+                  windowTimeStr: snap.windowTimeStr,
+                  nativeTimeStr: snap.nativeTimeStr,
+                },
+                desc: `Locked ${snap.windowTimeStr} Resistance (${r.low.toFixed(2)} – ${r.high.toFixed(2)})`,
+              });
+            });
+            snap.zones.support.forEach((s) => {
+              targets.push({
+                key: `${assetId}:VAULT:${snap.windowId}:${s.code}`,
+                assetId,
+                levelTag: `FROZEN ${s.code} (${snap.windowTimeStr})`,
+                sourceType: 'FROZEN VAULT SUP',
+                badgeClass: 'tag-ice',
+                price: s.mid,
+                nodeId: s.nodeId,
+                srZone: null,
+                vaultZone: {
+                  ...s,
+                  storageKey: snap.storageKey,
+                  windowId: snap.windowId,
+                  windowTimeStr: snap.windowTimeStr,
+                  nativeTimeStr: snap.nativeTimeStr,
+                },
+                desc: `Locked ${snap.windowTimeStr} Support (${s.low.toFixed(2)} – ${s.high.toFixed(2)})`,
+              });
+            });
+          }
+        }
+
+        if (scope === 'ALL') {
+          state.nodes.forEach((n) => {
+            if (n.id === 'fault-ridge' || n.id === 'pin-magnet') {
+              targets.push({
+                key: `${assetId}:NODE:${n.id}`,
+                assetId,
+                levelTag: n.type === 'FAULT' ? `FAULT ${n.strike}` : `PIN HUB ${n.strike}`,
+                sourceType: n.type === 'FAULT' ? 'GAMMA FAULT' : 'PINNING BASIN',
+                badgeClass: n.type === 'FAULT' ? 'tag-fault' : 'tag-sink',
+                price: n.strike,
+                nodeId: n.id,
+                srZone: null,
+                vaultZone: null,
+                desc: n.name,
+              });
+            }
+          });
+        }
+
+        return targets;
+      }
+
+      function evaluateProximityAlarms(forceInstant = false) {
+        const inst = getActiveInstrument();
+        const threshold = inst.alarmBaseBuffer * state.alarmBufferMult;
+        const targets = buildMonitoredTargets(state.activeAsset);
+        const nowMs = Date.now();
+        const eatNow = getEatNow();
+
+        let closestHit = null;
+        let closestDist = Infinity;
+
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
+          const dist = Math.abs(state.spot - t.price);
+          const wasInside = !!state.alarmInsideState[t.key];
+
+          if (dist <= threshold) {
+            state.alarmInsideState[t.key] = true;
+            const lastTrigger = state.alarmCooldowns[t.key] || 0;
+            const cooldownExpired = nowMs - lastTrigger >= ALARM_COOLDOWN_MS;
+
+            if (forceInstant || !wasInside || cooldownExpired) {
+              if (dist < closestDist) {
+                closestDist = dist;
+                closestHit = t;
+              }
+            }
+          } else if (dist > threshold * 1.25) {
+            // Hysteresis exit: re-arms immediately once price leaves the zone cleanly
+            state.alarmInsideState[t.key] = false;
+          }
+        }
+
+        if (!closestHit) return;
+
+        state.alarmCooldowns[closestHit.key] = nowMs;
+        const signedDiff = state.spot - closestHit.price;
+        const distStr = `${signedDiff >= 0 ? '+' : ''}${signedDiff.toFixed(2)} pts`;
+
+        const alarmRecord = {
+          id: `alm-${nowMs}-${Math.random().toString(36).slice(2, 6)}`,
+          assetId: closestHit.assetId,
+          levelTag: closestHit.levelTag,
+          sourceType: closestHit.sourceType,
+          badgeClass: closestHit.badgeClass,
+          levelPrice: closestHit.price,
+          spotAtTrigger: state.spot,
+          distStr,
+          eatTime: eatNow.timeStr,
+          desc: closestHit.desc,
+          nodeId: closestHit.nodeId,
+          srZone: closestHit.srZone,
+          vaultZone: closestHit.vaultZone,
+        };
+
+        state.alarmHistory.unshift(alarmRecord);
+        if (state.alarmHistory.length > 25) state.alarmHistory.pop();
+
+        // Trigger Sonar Pulse on 3D Terrain
+        state.pulseIntensity = 1.0;
+        state.pulseNodeId = closestHit.nodeId || 'fault-ridge';
+
+        // Show Viewport Banner
+        state.activeAlarmBanner = alarmRecord;
+        const banner = document.getElementById('alarm-alert-banner');
+        if (banner) {
+          document.getElementById('alarm-banner-heading').textContent =
+            `PROXIMITY ALARM // ${alarmRecord.assetId} AT ${alarmRecord.levelPrice.toFixed(2)}`;
+          const bTag = document.getElementById('alarm-banner-tag');
+          bTag.textContent = alarmRecord.levelTag;
+          bTag.className = `tag ${alarmRecord.badgeClass}`;
+          document.getElementById('alarm-banner-desc').textContent =
+            `Spot ${alarmRecord.spotAtTrigger.toFixed(2)} (${alarmRecord.distStr}) reached ${alarmRecord.desc}`;
+          banner.classList.remove('hidden');
+        }
+
+        updateAlarmUiControls();
+        renderAlarmHistory();
+
+        if (state.alarmArmed) {
+          playAlarmSound(state.alarmTone);
+          triggerDeviceVibration();
+          stopAlarmRingLoop();
+          let ringRepeats = 0;
+          state.alarmRingInterval = setInterval(() => {
+            ringRepeats += 1;
+            if (!state.activeAlarmBanner || !state.alarmArmed || ringRepeats >= 3) {
+              stopAlarmRingLoop();
+              return;
+            }
+            playAlarmSound(state.alarmTone);
+            triggerDeviceVibration();
+          }, 2600);
+        }
+      }
+
+      // --- 5. RENDER UI PANELS (WATCHLIST, ALERTS, LIVE S/R, SESSION VAULT) ---
+      function renderWatchlist() {
+        const container = document.getElementById('watchlist-list');
+        if (!container) return;
+
+        const sorted = [...state.nodes].sort(
+          (a, b) => Math.abs(a.strike - state.spot) - Math.abs(b.strike - state.spot)
+        );
+
+        container.innerHTML = sorted
+          .map((node) => {
+            const { stress } = getNodeMetrics(node);
+            const dist = node.strike - state.spot;
+            const distStr = `${dist >= 0 ? '+' : ''}${dist.toFixed(2)} pts`;
+            const isSelected = state.selectedNodeId === node.id;
+            const badgeClass = node.type === 'FAULT' ? 'tag-fault' : 'tag-sink';
+            const badgeText = node.type === 'FAULT' ? 'FAULT RIDGE' : 'PIN SINK';
+
+            return `
+              <div class="data-card ${isSelected ? 'selected' : ''}" data-select-node="${node.id}">
+                <div class="card-top">
+                  <span class="card-name">${node.name}</span>
+                  <span class="tag ${badgeClass}">${badgeText}</span>
+                </div>
+                <div class="card-meta">
+                  <span>${node.venue}</span>
+                  <span>Dist: <strong style="color:#f8fafc">${distStr}</strong> | Stress: <strong style="color:${stress >= 75 ? '#fca5a5' : '#67e8f9'}">${stress}%</strong></span>
+                </div>
+                <div class="card-desc">${node.desc}</div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function renderAlerts() {
+        const container = document.getElementById('alerts-list');
+        if (!container) return;
+
+        container.innerHTML = state.alerts
+          .map(
+            (al) => `
+            <div class="data-card" data-select-node="${al.nodeId}">
+              <div class="card-top">
+                <span class="card-name" style="font-size:11px;">${al.title}</span>
+                <span class="tag ${al.tagClass}">${al.tag}</span>
+              </div>
+              <div class="card-meta">
+                <span>${al.time}</span>
+                <span>Tap to focus 3D node →</span>
+              </div>
+              <div class="card-desc">${al.desc}</div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderSrZones() {
+        computeLiveSrZones();
+        const { resistance, support } = state.srZones;
+
+        const titleEl = document.getElementById('live-sr-title');
+        if (titleEl) titleEl.textContent = `Live Institutional S/R Zones (${state.activeAsset})`;
+
+        const spotEl = document.getElementById('sr-spot-val');
+        if (spotEl) spotEl.textContent = `${state.activeAsset} ${state.spot.toFixed(2)}`;
+
+        const r3 = resistance[0];
+        const s3 = support[2];
+        const rangeLabel = document.getElementById('ladder-range-label');
+        if (rangeLabel && s3 && r3) {
+          rangeLabel.textContent = `${s3.mid.toFixed(0)} — ${state.spot.toFixed(0)} — ${r3.mid.toFixed(0)}`;
+        }
+
+        const ladderTrack = document.getElementById('ladder-track');
+        if (ladderTrack) {
+          const orderedPips = [
+            { code: 'S3', val: support[2].mid.toFixed(0), cls: 'pip-sup' },
+            { code: 'S2', val: support[1].mid.toFixed(0), cls: 'pip-sup' },
+            { code: 'S1', val: support[0].mid.toFixed(0), cls: 'pip-sup' },
+            { code: 'SPOT', val: state.spot.toFixed(0), cls: 'pip-spot' },
+            { code: 'R1', val: resistance[2].mid.toFixed(0), cls: 'pip-res' },
+            { code: 'R2', val: resistance[1].mid.toFixed(0), cls: 'pip-res' },
+            { code: 'R3', val: resistance[0].mid.toFixed(0), cls: 'pip-res' },
+          ];
+          ladderTrack.innerHTML = orderedPips
+            .map((p) => `<div class="ladder-pip ${p.cls}">${p.code}<br/>${p.val}</div>`)
+            .join('');
+        }
+
+        const renderCard = (z) => {
+          const isRes = z.kind === 'RES';
+          const dist = z.mid - state.spot;
+          const distStr = `${dist >= 0 ? '+' : ''}${dist.toFixed(2)} pts`;
+          const isSelected = state.selectedSrZone && state.selectedSrZone.code === z.code;
+
+          return `
+            <div class="data-card ${isSelected ? 'selected' : ''}" data-select-sr="${z.code}">
+              <div class="card-top">
+                <span class="card-name">${z.code}: ${z.low.toFixed(2)} – ${z.high.toFixed(2)}</span>
+                <span class="tag ${isRes ? 'tag-fault' : 'tag-sink'}">${isRes ? 'RESISTANCE' : 'SUPPORT'} (${distStr})</span>
+              </div>
+              <div class="card-meta">
+                <span>${z.label}</span>
+                <span>Stress: <strong style="color:#f8fafc">${z.stress}%</strong></span>
+              </div>
+              <div class="card-desc">${z.desc}</div>
+            </div>
+          `;
+        };
+
+        const resEl = document.getElementById('resistance-list');
+        const supEl = document.getElementById('support-list');
+        if (resEl) resEl.innerHTML = resistance.map(renderCard).join('');
+        if (supEl) supEl.innerHTML = support.map(renderCard).join('');
+      }
+
+      function renderSessionVault() {
+        const assetId = state.activeAsset;
+        const eatNow = getEatNow();
+        const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const regimeObj = SEASONAL_REGIMES[effectiveRegimeId];
+        const windows = regimeObj.windows;
+        const { activeWin } = getCurrentAndNextWindow(eatNow);
+
+        const slotsHeader = document.getElementById('vault-slots-header');
+        if (slotsHeader) slotsHeader.textContent = `4 EAT Checkpoints // ${assetId}`;
+
+        // Render 4 EAT Window Selector Buttons for the Active Seasonal Regime & Instrument
+        const slotsGrid = document.getElementById('vault-slots-grid');
+        if (slotsGrid) {
+          slotsGrid.innerHTML = windows.map((w) => {
+            getSnapshotForWindow(assetId, eatNow.dateStr, effectiveRegimeId, w);
+            const isSelected = state.selectedVaultWindowId === w.id;
+            const isCurrentActive = activeWin.id === w.id;
+            return `
+              <button class="win-slot-btn ${isSelected ? 'active' : ''}" data-select-vault-win="${w.id}">
+                <div class="win-slot-top">
+                  <span>${w.timeStr}</span>
+                  <span class="tag ${isCurrentActive ? 'tag-gold' : 'tag-ice'}" style="font-size:8px; padding:1px 4px;">
+                    ${isCurrentActive ? 'ACTIVE' : '❄ LOCKED'}
+                  </span>
+                </div>
+                <div class="win-slot-name">${w.shortTitle} • ${w.nativeTimeStr.split('/')[0].trim()}</div>
+              </button>
+            `;
+          }).join('');
+        }
+
+        const selectedWinObj = windows.find((w) => w.id === state.selectedVaultWindowId) || windows[0];
+        const activeSnap = getSnapshotForWindow(assetId, eatNow.dateStr, effectiveRegimeId, selectedWinObj);
+        if (!activeSnap) return;
+
+        // Metadata box showing Instrument + EAT + Native EST/EDT & GMT/BST timestamps
+        const metaBox = document.getElementById('vault-slot-meta');
+        if (metaBox) {
+          metaBox.innerHTML = `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="color:#fde68a;">[${assetId}] ${activeSnap.windowFullName}</strong>
+              <span class="tag tag-ice">${activeSnap.status}</span>
+            </div>
+            <div>EAT Lock: <strong style="color:#f8fafc;">${activeSnap.frozenAtEat}</strong> | Exchange Clock: <strong style="color:#7dd3fc;">${activeSnap.nativeTimeStr}</strong></div>
+            <div>Checkpoint Params: Spot <strong style="color:#6ee7b7;">${activeSnap.spotAtFreeze.toFixed(2)}</strong> | Charm +${activeSnap.charmAtFreeze}m | Vanna ${activeSnap.vannaAtFreeze >= 0 ? '+' : ''}${activeSnap.vannaAtFreeze.toFixed(1)}v (${activeSnap.source})</div>
+          `;
+        }
+
+        const fSpotEl = document.getElementById('vault-frozen-spot');
+        if (fSpotEl) {
+          const liveDelta = state.spot - activeSnap.spotAtFreeze;
+          const deltaTxt = `${liveDelta >= 0 ? '+' : ''}${liveDelta.toFixed(2)} vs Live`;
+          fSpotEl.textContent = `${assetId} ${activeSnap.spotAtFreeze.toFixed(2)} (${deltaTxt})`;
+        }
+
+        const renderFrozenCard = (z) => {
+          const isRes = z.kind === 'RES';
+          const distFromLive = z.mid - state.spot;
+          const distStr = `${distFromLive >= 0 ? '+' : ''}${distFromLive.toFixed(2)} pts vs live`;
+          const isSelected =
+            state.selectedVaultZone &&
+            state.selectedVaultZone.code === z.code &&
+            state.selectedVaultZone.storageKey === activeSnap.storageKey;
+
+          return `
+            <div class="data-card ${isSelected ? 'frozen-selected' : ''}" data-select-vault-zone="${z.code}">
+              <div class="card-top">
+                <span class="card-name">❄ ${z.code}: ${z.low.toFixed(2)} – ${z.high.toFixed(2)}</span>
+                <span class="tag ${isRes ? 'tag-gold' : 'tag-ice'}">${isRes ? 'FROZEN RES' : 'FROZEN SUP'} (${distStr})</span>
+              </div>
+              <div class="card-meta">
+                <span>${z.label}</span>
+                <span>Locked Stress: <strong style="color:#f8fafc">${z.stress}%</strong></span>
+              </div>
+              <div class="card-desc">${z.desc}</div>
+            </div>
+          `;
+        };
+
+        const vResEl = document.getElementById('vault-res-list');
+        const vSupEl = document.getElementById('vault-sup-list');
+        if (vResEl) vResEl.innerHTML = activeSnap.zones.resistance.map(renderFrozenCard).join('');
+        if (vSupEl) vSupEl.innerHTML = activeSnap.zones.support.map(renderFrozenCard).join('');
+      }
+
+      function updateInspector() {
+        const box = document.getElementById('node-inspector');
+        const clearBtn = document.getElementById('clear-focus-btn');
+        if (!box || !clearBtn) return;
+
+        if (state.selectedVaultZone) {
+          const z = state.selectedVaultZone;
+          box.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+          document.getElementById('insp-title').textContent = `❄ FROZEN ${z.code} (${z.windowTimeStr} • ${z.nativeTimeStr}) — ${z.mid.toFixed(2)}`;
+          const tag = document.getElementById('insp-tag');
+          tag.textContent = z.kind === 'RES' ? 'LOCKED RES' : 'LOCKED SUP';
+          tag.className = `tag ${z.kind === 'RES' ? 'tag-gold' : 'tag-ice'}`;
+          document.getElementById('insp-strike').textContent = `Band: ${z.low.toFixed(2)} – ${z.high.toFixed(2)}`;
+          document.getElementById('insp-stress').textContent = `Locked Stress: ${z.stress}%`;
+          document.getElementById('insp-desc').textContent = z.desc;
+          return;
+        }
+
+        if (state.selectedSrZone) {
+          const z = state.selectedSrZone;
+          box.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+          document.getElementById('insp-title').textContent = `${z.code} Institutional Zone (${z.mid.toFixed(2)})`;
+          const tag = document.getElementById('insp-tag');
+          tag.textContent = z.kind === 'RES' ? 'RESISTANCE' : 'SUPPORT';
+          tag.className = `tag ${z.kind === 'RES' ? 'tag-fault' : 'tag-sink'}`;
+          document.getElementById('insp-strike').textContent = `Band: ${z.low.toFixed(2)} – ${z.high.toFixed(2)}`;
+          document.getElementById('insp-stress').textContent = `Stress: ${z.stress}%`;
+          document.getElementById('insp-desc').textContent = z.desc;
+          return;
+        }
+
+        const node = state.nodes.find((n) => n.id === state.selectedNodeId);
+        if (node) {
+          const { stress } = getNodeMetrics(node);
+          box.classList.remove('hidden');
+          clearBtn.classList.remove('hidden');
+          document.getElementById('insp-title').textContent = node.name;
+          const tag = document.getElementById('insp-tag');
+          tag.textContent = node.type === 'FAULT' ? 'FAULT RIDGE' : 'PIN BASIN';
+          tag.className = `tag ${node.type === 'FAULT' ? 'tag-fault' : 'tag-sink'}`;
+          document.getElementById('insp-strike').textContent = `Strike: ${node.strike.toFixed(2)}`;
+          document.getElementById('insp-stress').textContent = `Stress: ${stress}%`;
+          document.getElementById('insp-desc').textContent = node.desc;
+          return;
+        }
+
+        box.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+      }
+
+      // --- 6. PURE NATIVE HTML5 3D ISOMETRIC PROJECTION ENGINE ---
+      const canvas = document.getElementById('topo-canvas');
+      const container = document.getElementById('canvas-container');
+      const ctx = canvas.getContext('2d');
+      let projectedNodes = [];
+      let lastCanvasW = 0;
+      let lastCanvasH = 0;
+      let lastCanvasDpr = 0;
+
+      function syncCanvasDimensions() {
+        const rect = container ? container.getBoundingClientRect() : { width: 0, height: 0 };
+        const W = Math.max(320, Math.floor(rect.width || (container ? container.clientWidth : 0) || window.innerWidth - 32));
+        const H = Math.max(360, Math.floor(rect.height || (container ? container.clientHeight : 0) || 390));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        if (W !== lastCanvasW || H !== lastCanvasH || dpr !== lastCanvasDpr) {
+          lastCanvasW = W;
+          lastCanvasH = H;
+          lastCanvasDpr = dpr;
+          canvas.width = Math.floor(W * dpr);
+          canvas.height = Math.floor(H * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { W, H };
+      }
+
+      function strikeToNormX(strike) {
+        const span = state.maxStrike - state.minStrike || 85;
+        return ((strike - state.minStrike) / span) * 2 - 1;
+      }
+
+      function sampleSurfaceHeight(xNorm, zNorm) {
+        let y = 0;
+        for (let i = 0; i < state.nodes.length; i++) {
+          const n = state.nodes[i];
+          const nx = strikeToNormX(n.strike);
+          const nz = n.zNorm;
+          const { elevation } = getNodeMetrics(n);
+          const dx = xNorm - nx;
+          const dz = zNorm - nz;
+          const distSq = dx * dx * 3.4 + dz * dz * 2.2;
+          y += elevation * Math.exp(-distSq * 3.8);
+        }
+        const wave = Math.sin(xNorm * 4.5 + state.charmMinutes * 0.02) * 0.06 * (state.charmMinutes / 240);
+        return y + wave;
+      }
+
+      function project3D(x, y, z, width, height) {
+        const cosY = Math.cos(state.yaw);
+        const sinY = Math.sin(state.yaw);
+        const rx = x * cosY - z * sinY;
+        const rz = x * sinY + z * cosY;
+
+        const cosP = Math.cos(state.pitch);
+        const sinP = Math.sin(state.pitch);
+        const ry = y * cosP - rz * sinP;
+        const depth = y * sinP + rz * cosP;
+
+        const camZoom = state.zoom;
+        const scale = Math.min(width, height) * 0.44 * camZoom;
+        const persp = 1 / (1 + depth * 0.22);
+
+        return {
+          sx: width * 0.5 + rx * scale * persp,
+          sy: height * 0.54 - ry * scale * persp,
+          depth,
+          scale: scale * persp,
+        };
+      }
+
+      function heightToColor(y, alpha) {
+        if (y >= 0.35) {
+          const t = Math.min(1, (y - 0.35) / 0.7);
+          const r = Math.round(245 + t * 10);
+          const g = Math.round(158 - t * 95);
+          const b = Math.round(11 + t * 55);
+          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        } else if (y >= -0.15) {
+          const t = (y + 0.15) / 0.5;
+          const r = Math.round(45 + t * 145);
+          const g = Math.round(125 + t * 25);
+          const b = Math.round(210 - t * 40);
+          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        } else {
+          const t = Math.min(1, (-0.15 - y) / 0.8);
+          const r = Math.round(14 - t * 10);
+          const g = Math.round(210 - t * 90);
+          const b = Math.round(255 - t * 30);
+          return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+      }
+
+      function drawScene(nowMs) {
+        const { W: width, H: height } = syncCanvasDimensions();
+
+        ctx.clearRect(0, 0, width, height);
+
+        const grad = ctx.createRadialGradient(width * 0.5, height * 0.5, 20, width * 0.5, height * 0.5, Math.max(width, height) * 0.6);
+        grad.addColorStop(0, 'rgba(14, 29, 56, 0.45)');
+        grad.addColorStop(1, 'rgba(6, 10, 18, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        const cols = 26;
+        const rows = 18;
+        const grid = [];
+
+        for (let r = 0; r <= rows; r++) {
+          const zNorm = (r / rows) * 2 - 1;
+          const rowArr = [];
+          for (let c = 0; c <= cols; c++) {
+            const xNorm = (c / cols) * 2 - 1;
+            const yVal = sampleSurfaceHeight(xNorm, zNorm);
+            const pt = project3D(xNorm, yVal * 0.65, zNorm * 0.78, width, height);
+            rowArr.push({ ...pt, yVal, xNorm, zNorm });
+          }
+          grid.push(rowArr);
+        }
+
+        // 1. Terrain Quads or Wireframe/Contours
+        if (state.renderMode === 'solid' || state.renderMode === 'wireframe') {
+          const quads = [];
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const p00 = grid[r][c];
+              const p10 = grid[r][c + 1];
+              const p11 = grid[r + 1][c + 1];
+              const p01 = grid[r + 1][c];
+              const avgDepth = (p00.depth + p10.depth + p11.depth + p01.depth) * 0.25;
+              const avgY = (p00.yVal + p10.yVal + p11.yVal + p01.yVal) * 0.25;
+              quads.push({ p00, p10, p11, p01, avgDepth, avgY });
+            }
+          }
+          quads.sort((a, b) => b.avgDepth - a.avgDepth);
+
+          for (let i = 0; i < quads.length; i++) {
+            const q = quads[i];
+            ctx.beginPath();
+            ctx.moveTo(q.p00.sx, q.p00.sy);
+            ctx.lineTo(q.p10.sx, q.p10.sy);
+            ctx.lineTo(q.p11.sx, q.p11.sy);
+            ctx.lineTo(q.p01.sx, q.p01.sy);
+            ctx.closePath();
+
+            if (state.renderMode === 'solid') {
+              ctx.fillStyle = heightToColor(q.avgY, 0.34);
+              ctx.fill();
+              ctx.strokeStyle = heightToColor(q.avgY, 0.48);
+              ctx.lineWidth = 0.7;
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = heightToColor(q.avgY, 0.62);
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+            }
+          }
+        }
+
+        // 2. Vanna / Charm Contour Isolines
+        for (let r = 2; r < rows; r += 3) {
+          ctx.beginPath();
+          for (let c = 0; c <= cols; c++) {
+            const pt = grid[r][c];
+            if (c === 0) ctx.moveTo(pt.sx, pt.sy);
+            else ctx.lineTo(pt.sx, pt.sy);
+          }
+          ctx.strokeStyle = 'rgba(192, 38, 211, 0.55)';
+          ctx.lineWidth = 1.15;
+          ctx.stroke();
+        }
+
+        // 3. Strike Axis Tick Labels
+        ctx.font = '600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.textAlign = 'center';
+        const tickInterval = state.strikeStep * 2;
+        for (let s = state.minStrike; s <= state.maxStrike; s += tickInterval) {
+          const xNorm = strikeToNormX(s);
+          const pEdge = project3D(xNorm, -0.35, 0.88, width, height);
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
+          ctx.fillText(Math.round(s).toString(), pEdge.sx, pEdge.sy + 12);
+        }
+
+        // 4. Live Spot Reference Plane (Emerald Slice)
+        const spotX = strikeToNormX(state.spot);
+        const spFrontBottom = project3D(spotX, -0.55, 0.82, width, height);
+        const spFrontTop = project3D(spotX, 0.75, 0.82, width, height);
+        const spBackTop = project3D(spotX, 0.75, -0.82, width, height);
+        const spBackBottom = project3D(spotX, -0.55, -0.82, width, height);
+
+        ctx.beginPath();
+        ctx.moveTo(spFrontBottom.sx, spFrontBottom.sy);
+        ctx.lineTo(spFrontTop.sx, spFrontTop.sy);
+        ctx.lineTo(spBackTop.sx, spBackTop.sy);
+        ctx.lineTo(spBackBottom.sx, spBackBottom.sy);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.12)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.85)';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#6ee7b7';
+        ctx.fillText(`${state.activeAsset} ${state.spot.toFixed(2)}`, spFrontTop.sx, spFrontTop.sy - 6);
+
+        // 5A. Selected Live S/R Zone Target Ring
+        if (state.selectedSrZone) {
+          const z = state.selectedSrZone;
+          const zx = strikeToNormX(z.mid);
+          const zy = sampleSurfaceHeight(zx, 0) * 0.65;
+          const zPt = project3D(zx, zy, 0, width, height);
+          const pulseR = 16 + Math.sin(nowMs * 0.007) * 5;
+          const ringColor = z.kind === 'RES' ? 'rgba(239, 68, 68, 0.92)' : 'rgba(0, 229, 255, 0.92)';
+
+          ctx.beginPath();
+          ctx.arc(zPt.sx, zPt.sy, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = ringColor;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(`${z.code}: ${z.mid.toFixed(2)}`, zPt.sx, zPt.sy - pulseR - 5);
+        }
+
+        // 5B. Selected Frozen Session Vault Target Beacon (Gold/Ice-Cyan Vertical Laser + Ring)
+        if (state.selectedVaultZone) {
+          const z = state.selectedVaultZone;
+          const zx = strikeToNormX(z.mid);
+          const zy = sampleSurfaceHeight(zx, 0) * 0.65;
+          const basePt = project3D(zx, zy, 0, width, height);
+          const topPt = project3D(zx, zy + 0.55, 0, width, height);
+          const pulseR = 18 + Math.sin(nowMs * 0.008) * 5;
+          const beaconColor = z.kind === 'RES' ? 'rgba(251, 191, 36, 0.95)' : 'rgba(56, 189, 248, 0.95)';
+
+          // Vertical locked beacon shaft
+          ctx.beginPath();
+          ctx.moveTo(basePt.sx, basePt.sy);
+          ctx.lineTo(topPt.sx, topPt.sy);
+          ctx.strokeStyle = beaconColor;
+          ctx.lineWidth = 2.4;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Double concentric ice/gold rings
+          ctx.beginPath();
+          ctx.arc(basePt.sx, basePt.sy, pulseR, 0, Math.PI * 2);
+          ctx.strokeStyle = beaconColor;
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(basePt.sx, basePt.sy, pulseR * 0.55, 0, Math.PI * 2);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.3;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fde68a';
+          ctx.fillText(`❄ ${z.code} (${z.windowTimeStr}): ${z.mid.toFixed(2)}`, topPt.sx, topPt.sy - 8);
+        }
+
+        // 6. Cross-Venue Hedging Corridors & Animated Flow Particles
+        const nodeScreenMap = {};
+        projectedNodes = state.nodes.map((node) => {
+          const xNorm = strikeToNormX(node.strike);
+          const { elevation, stress } = getNodeMetrics(node);
+          const pt = project3D(xNorm, elevation * 0.65, node.zNorm * 0.78, width, height);
+          const item = { node, sx: pt.sx, sy: pt.sy, depth: pt.depth, stress, elevation };
+          nodeScreenMap[node.id] = item;
+          return item;
+        });
+
+        const tPhase = (nowMs * 0.00055) % 1;
+        for (let i = 0; i < state.corridors.length; i++) {
+          const c = state.corridors[i];
+          const a = nodeScreenMap[c.from];
+          const b = nodeScreenMap[c.to];
+          if (!a || !b) continue;
+
+          const dimmed =
+            state.selectedNodeId &&
+            state.selectedNodeId !== c.from &&
+            state.selectedNodeId !== c.to;
+
+          const midX = (a.sx + b.sx) * 0.5;
+          const midY = (a.sy + b.sy) * 0.5 - 24;
+
+          ctx.beginPath();
+          ctx.moveTo(a.sx, a.sy);
+          ctx.quadraticCurveTo(midX, midY, b.sx, b.sy);
+          ctx.strokeStyle = dimmed
+            ? 'rgba(100, 116, 139, 0.16)'
+            : c.flow === 'BUY'
+            ? 'rgba(16, 185, 129, 0.65)'
+            : 'rgba(244, 63, 94, 0.65)';
+          ctx.lineWidth = dimmed ? 1 : 2.1;
+          ctx.stroke();
+
+          if (!dimmed) {
+            const u = (tPhase + i * 0.17) % 1;
+            const inv = 1 - u;
+            const px = inv * inv * a.sx + 2 * inv * u * midX + u * u * b.sx;
+            const py = inv * inv * a.sy + 2 * inv * u * midY + u * u * b.sy;
+
+            ctx.beginPath();
+            ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+            ctx.fillStyle = c.flow === 'BUY' ? '#6ee7b7' : '#fda4af';
+            ctx.fill();
+          }
+        }
+
+        // 7. Dealer Liquidity Nodes
+        projectedNodes.sort((a, b) => b.depth - a.depth);
+        for (let i = 0; i < projectedNodes.length; i++) {
+          const item = projectedNodes[i];
+          const { node, sx, sy, stress } = item;
+          const isFault = node.type === 'FAULT';
+          const isSelected = state.selectedNodeId === node.id;
+          const radius = isSelected ? 9.5 : 7 + (stress / 100) * 3;
+          const coreColor = isFault ? '#ef4444' : '#00e5ff';
+
+          if (state.pulseIntensity > 0.02 && state.pulseNodeId === node.id) {
+            const pRadius = radius + (1 - state.pulseIntensity) * 34;
+            ctx.beginPath();
+            ctx.arc(sx, sy, pRadius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(217, 70, 239, ${state.pulseIntensity})`;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius + 4, 0, Math.PI * 2);
+          ctx.fillStyle = isFault ? 'rgba(239, 68, 68, 0.24)' : 'rgba(0, 229, 255, 0.22)';
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = coreColor;
+          ctx.fill();
+          ctx.strokeStyle = isSelected ? '#ffffff' : '#060a12';
+          ctx.lineWidth = isSelected ? 2.2 : 1.5;
+          ctx.stroke();
+
+          ctx.font = '700 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#f8fafc';
+          ctx.fillText(node.shortName, sx, sy - radius - 5);
+        }
+      }
+
+      // --- 7. INTERACTIVE POINTER / TOUCH ORBIT & HIT-TEST ---
+      let isDragging = false;
+      let dragMoved = false;
+      let lastX = 0;
+      let lastY = 0;
+      let lastPinchDist = null;
+
+      function handleNodeHitTest(clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        let closest = null;
+        let minDist = 26;
+        for (let i = 0; i < projectedNodes.length; i++) {
+          const p = projectedNodes[i];
+          const d = Math.hypot(p.sx - x, p.sy - y);
+          if (d < minDist) {
+            minDist = d;
+            closest = p.node;
+          }
+        }
+
+        if (closest) {
+          state.selectedSrZone = null;
+          state.selectedVaultZone = null;
+          state.selectedNodeId = state.selectedNodeId === closest.id ? null : closest.id;
+          renderWatchlist();
+          renderSrZones();
+          renderSessionVault();
+          updateInspector();
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        dragMoved = false;
+        lastX = e.clientX;
+        lastY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+        if (Math.abs(dx) > 3 || Math.abs(dy) > 3) dragMoved = true;
+        lastX = e.clientX;
+        lastY = e.clientY;
+
+        state.yaw += dx * 0.008;
+        state.pitch = Math.max(0.08, Math.min(1.42, state.pitch + dy * 0.008));
+      });
+
+      window.addEventListener('pointerup', (e) => {
+        if (isDragging && !dragMoved) {
+          handleNodeHitTest(e.clientX, e.clientY);
+        }
+        isDragging = false;
+      });
+
+      canvas.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          state.zoom = Math.max(0.6, Math.min(2.1, state.zoom - e.deltaY * 0.001));
+        },
+        { passive: false }
+      );
+
+      canvas.addEventListener(
+        'touchmove',
+        (e) => {
+          if (e.touches.length === 2) {
+            e.preventDefault();
+            const dx = e.touches[0].clientX - e.touches[1].clientX;
+            const dy = e.touches[0].clientY - e.touches[1].clientY;
+            const dist = Math.hypot(dx, dy);
+            if (lastPinchDist !== null) {
+              const delta = (dist - lastPinchDist) * 0.004;
+              state.zoom = Math.max(0.6, Math.min(2.1, state.zoom + delta));
+            }
+            lastPinchDist = dist;
+          }
+        },
+        { passive: false }
+      );
+
+      canvas.addEventListener('touchend', () => {
+        lastPinchDist = null;
+      });
+
+      function resetCameraView() {
+        state.camView = 'oblique';
+        state.yaw = -0.58;
+        state.pitch = 0.56;
+        state.zoom = 1.0;
+        document.querySelectorAll('[data-cam-view]').forEach((b) => {
+          b.classList.toggle('active', b.dataset.camView === 'oblique');
+        });
+        showToast('3D Camera Reset to Oblique');
+      }
+
+      canvas.addEventListener('dblclick', resetCameraView);
+
+      let lastTapTime = 0;
+      canvas.addEventListener('touchend', (e) => {
+        if (e.touches.length === 0 && !dragMoved) {
+          const now = Date.now();
+          if (now - lastTapTime < 300) {
+            resetCameraView();
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+          }
+        }
+      });
+
+      // --- 8. UI EVENT BINDINGS & CLIPBOARD TOAST ---
+      function showToast(msg) {
+        const toast = document.getElementById('toast-msg');
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 2400);
+      }
+
+      function copyTextToClipboard(text, toastMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {}
+        document.body.removeChild(ta);
+        showToast(toastMsg);
+      }
+
+      function switchTab(tabId) {
+        if (!tabId) return;
+        state.activeTab = tabId;
+        document.querySelectorAll('[data-tab]').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.tab === tabId);
+        });
+        const panels = {
+          topology: document.getElementById('panel-topology'),
+          'sr-zones': document.getElementById('panel-sr-zones'),
+          vault: document.getElementById('panel-vault'),
+          alarms: document.getElementById('panel-alarms'),
+        };
+        Object.keys(panels).forEach((key) => {
+          if (panels[key]) panels[key].classList.toggle('hidden', key !== tabId);
+        });
+      }
+
+      document.querySelectorAll('[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.querySelectorAll('[data-render-mode]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.renderMode = btn.dataset.renderMode || 'solid';
+          document.querySelectorAll('[data-render-mode]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.renderMode === state.renderMode);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-cam-view]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const view = btn.dataset.camView || 'oblique';
+          state.camView = view;
+          document.querySelectorAll('[data-cam-view]').forEach((b) => {
+            b.classList.toggle('active', b.dataset.camView === view);
+          });
+          if (view === 'oblique') {
+            state.yaw = -0.58;
+            state.pitch = 0.56;
+          } else if (view === 'top') {
+            state.yaw = 0.0;
+            state.pitch = 1.42;
+          } else if (view === 'strike') {
+            state.yaw = 0.0;
+            state.pitch = 0.14;
+          }
+        });
+      });
+
+      function syncRegimeSelectors(newRegime) {
+        state.regimeOverride = newRegime;
+        const topSel = document.getElementById('top-regime-select');
+        const vaultSel = document.getElementById('vault-regime-select');
+        if (topSel) topSel.value = newRegime;
+        if (vaultSel) vaultSel.value = newRegime;
+        state.selectedVaultZone = null;
+        checkAutoSessionCheckpoint();
+        renderSessionVault();
+        updateInspector();
+      }
+
+      const topRegimeSel = document.getElementById('top-regime-select');
+      if (topRegimeSel) {
+        topRegimeSel.addEventListener('change', (e) => syncRegimeSelectors(e.target.value));
+      }
+      const vaultRegimeSel = document.getElementById('vault-regime-select');
+      if (vaultRegimeSel) {
+        vaultRegimeSel.addEventListener('change', (e) => syncRegimeSelectors(e.target.value));
+      }
+
+      function updateHeaderReadouts() {
+        const inst = getActiveInstrument();
+        const isLive = !!state.liveStatusByAsset[state.activeAsset];
+        const statusEl = document.getElementById('feed-status-label');
+        if (statusEl) statusEl.textContent = isLive ? inst.liveFeedLabel : inst.feedLabel;
+
+        const spotReadout = document.getElementById('spot-readout');
+        if (spotReadout) spotReadout.textContent = state.spot.toFixed(2);
+
+        const spotInput = document.getElementById('spot-override-input');
+        if (spotInput) {
+          spotInput.step = String(inst.step >= 100 ? 1 : 0.5);
+          spotInput.value = state.spot.toFixed(2);
+        }
+
+        const proxyVal = (state.spot / inst.proxyRatio).toFixed(2);
+        const badgeEl = document.getElementById('gld-ratio-badge');
+        if (badgeEl) badgeEl.textContent = `${inst.proxyTicker} ${proxyVal} (${inst.proxyRatio}x)`;
+
+        const assetSel = document.getElementById('asset-select');
+        if (assetSel) assetSel.value = state.activeAsset;
+
+        document.querySelectorAll('.asset-pill').forEach((pill) => {
+          pill.classList.toggle('active', pill.dataset.asset === state.activeAsset);
+        });
+      }
+
+      function applySpotRecenter(newSpot) {
+        if (!Number.isFinite(newSpot) || newSpot <= 50) return;
+        state.spot = +newSpot.toFixed(2);
+        state.spotByAsset[state.activeAsset] = state.spot;
+        updateHeaderReadouts();
+
+        buildTopologyData(state.spot, state.activeAsset);
+        renderWatchlist();
+        renderAlerts();
+        renderSrZones();
+        // Frozen Session Vault levels remain locked until next scheduled window
+        renderSessionVault();
+        updateInspector();
+        evaluateProximityAlarms(false);
+      }
+
+      function switchInstrument(newAssetId) {
+        if (!INSTRUMENTS[newAssetId]) return;
+        state.activeAsset = newAssetId;
+        state.spot = state.spotByAsset[newAssetId] || INSTRUMENTS[newAssetId].defaultSpot;
+        state.selectedNodeId = null;
+        state.selectedSrZone = null;
+        state.selectedVaultZone = null;
+        acknowledgeActiveAlarm();
+
+        updateHeaderReadouts();
+        updateAlarmUiControls();
+        buildTopologyData(state.spot, newAssetId);
+        renderWatchlist();
+        renderAlerts();
+        renderSrZones();
+        checkAutoSessionCheckpoint();
+        renderSessionVault();
+        updateInspector();
+        showToast(`Switched Terminal to ${INSTRUMENTS[newAssetId].label}`);
+      }
+
+      document.querySelectorAll('.asset-pill').forEach((pill) => {
+        pill.addEventListener('click', () => switchInstrument(pill.dataset.asset));
+      });
+
+      const assetSelectEl = document.getElementById('asset-select');
+      if (assetSelectEl) {
+        assetSelectEl.addEventListener('change', (e) => switchInstrument(e.target.value));
+      }
+
+      async function fetchLiveCryptoSpot(assetId) {
+        const inst = INSTRUMENTS[assetId];
+        if (!inst || !inst.binanceSymbol) return;
+        try {
+          const res = await fetch(`https://api.binance.com/api/v3/ticker/price?symbol=${inst.binanceSymbol}`);
+          if (!res.ok) return;
+          const data = await res.json();
+          const livePx = parseFloat(data.price);
+          if (Number.isFinite(livePx) && livePx > 100) {
+            state.spotByAsset[assetId] = +livePx.toFixed(2);
+            state.liveStatusByAsset[assetId] = true;
+            if (state.activeAsset === assetId) {
+              applySpotRecenter(livePx);
+            }
+          }
+        } catch (err) {
+          // Keep clean offline baseline if network is unavailable
+        }
+      }
+
+      document.getElementById('recenter-ladder-btn').addEventListener('click', () => {
+        const val = parseFloat(document.getElementById('spot-override-input').value);
+        applySpotRecenter(val);
+      });
+
+      document.getElementById('spot-nudge-down').addEventListener('click', () => {
+        const inst = getActiveInstrument();
+        const delta = Math.max(0.5, +(inst.alarmBaseBuffer * 0.6).toFixed(2));
+        applySpotRecenter(state.spot - delta);
+      });
+
+      document.getElementById('spot-nudge-up').addEventListener('click', () => {
+        const inst = getActiveInstrument();
+        const delta = Math.max(0.5, +(inst.alarmBaseBuffer * 0.6).toFixed(2));
+        applySpotRecenter(state.spot + delta);
+      });
+
+      document.getElementById('spot-override-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          const val = parseFloat(e.target.value);
+          applySpotRecenter(val);
+        }
+      });
+
+      // Proximity Alarm Controls & Event Handlers
+      function toggleAlarmArmed() {
+        state.alarmArmed = !state.alarmArmed;
+        if (state.alarmArmed) {
+          ensureAudioContext();
+          playAlarmSound(state.alarmTone);
+        } else {
+          stopAlarmRingLoop();
+        }
+        saveAlarmConfig();
+        updateAlarmUiControls();
+        showToast(state.alarmArmed ? '🔔 Proximity Alarm ARMED' : '🔇 Proximity Alarm MUTED');
+      }
+
+      document.getElementById('alarm-arm-btn').addEventListener('click', toggleAlarmArmed);
+      document.getElementById('panel-alarm-arm-btn').addEventListener('click', toggleAlarmArmed);
+
+      function handleTestAlarmSound() {
+        ensureAudioContext();
+        playAlarmSound(state.alarmTone);
+        triggerDeviceVibration();
+        showToast(`🔊 Playing ${state.alarmTone} Test Tone`);
+      }
+
+      document.getElementById('alarm-test-btn').addEventListener('click', handleTestAlarmSound);
+      document.getElementById('panel-test-tone-btn').addEventListener('click', handleTestAlarmSound);
+
+      document.getElementById('alarm-scope-select').addEventListener('change', (e) => {
+        state.alarmScope = e.target.value;
+        saveAlarmConfig();
+        updateAlarmUiControls();
+      });
+
+      document.getElementById('alarm-buffer-select').addEventListener('change', (e) => {
+        state.alarmBufferMult = parseFloat(e.target.value) || 1.0;
+        saveAlarmConfig();
+        updateAlarmUiControls();
+      });
+
+      document.getElementById('alarm-tone-select').addEventListener('change', (e) => {
+        state.alarmTone = e.target.value;
+        saveAlarmConfig();
+        handleTestAlarmSound();
+      });
+
+      document.getElementById('rearm-cooldowns-btn').addEventListener('click', () => {
+        state.alarmCooldowns = {};
+        state.alarmInsideState = {};
+        showToast('↺ All Proximity Alarm Cooldowns Reset');
+      });
+
+      document.getElementById('clear-alarm-log-btn').addEventListener('click', () => {
+        state.alarmHistory = [];
+        updateAlarmUiControls();
+        renderAlarmHistory();
+      });
+
+      document.getElementById('alarm-ack-btn').addEventListener('click', () => {
+        acknowledgeActiveAlarm();
+      });
+
+      function focusAlarmRecordOnMap(rec) {
+        if (!rec) return;
+        state.selectedNodeId = null;
+        state.selectedSrZone = null;
+        state.selectedVaultZone = null;
+        if (rec.vaultZone) {
+          state.selectedVaultZone = rec.vaultZone;
+        } else if (rec.srZone) {
+          state.selectedSrZone = rec.srZone;
+        } else if (rec.nodeId) {
+          state.selectedNodeId = rec.nodeId;
+        }
+        renderWatchlist();
+        renderSrZones();
+        renderSessionVault();
+        updateInspector();
+      }
+
+      document.getElementById('alarm-focus-btn').addEventListener('click', () => {
+        focusAlarmRecordOnMap(state.activeAlarmBanner);
+      });
+
+      document.getElementById('sim-sweep-btn').addEventListener('click', () => {
+        ensureAudioContext();
+        const targets = buildMonitoredTargets(state.activeAsset);
+        if (targets.length === 0) return;
+        let nearest = targets[0];
+        let minD = Infinity;
+        targets.forEach((t) => {
+          const d = Math.abs(t.price - state.spot);
+          if (d > 0.01 && d < minD) {
+            minD = d;
+            nearest = t;
+          }
+        });
+        state.alarmCooldowns[nearest.key] = 0;
+        state.alarmInsideState[nearest.key] = false;
+        applySpotRecenter(nearest.price);
+        evaluateProximityAlarms(true);
+      });
+
+      // Delegated clicks across Watchlist, Live S/R, and Session Vault
+      document.addEventListener('click', (e) => {
+        const alarmCard = e.target.closest('[data-focus-alarm-id]');
+        if (alarmCard) {
+          const id = alarmCard.dataset.focusAlarmId;
+          const rec = state.alarmHistory.find((a) => a.id === id);
+          if (rec) focusAlarmRecordOnMap(rec);
+          return;
+        }
+
+        const nodeCard = e.target.closest('[data-select-node]');
+        if (nodeCard) {
+          const id = nodeCard.dataset.selectNode;
+          state.selectedSrZone = null;
+          state.selectedVaultZone = null;
+          state.selectedNodeId = state.selectedNodeId === id ? null : id;
+          renderWatchlist();
+          renderSrZones();
+          renderSessionVault();
+          updateInspector();
+          return;
+        }
+
+        const srCard = e.target.closest('[data-select-sr]');
+        if (srCard) {
+          const code = srCard.dataset.selectSr;
+          const allZones = [...state.srZones.resistance, ...state.srZones.support];
+          const found = allZones.find((z) => z.code === code) || null;
+          state.selectedNodeId = null;
+          state.selectedVaultZone = null;
+          state.selectedSrZone = state.selectedSrZone && state.selectedSrZone.code === code ? null : found;
+          renderWatchlist();
+          renderSrZones();
+          renderSessionVault();
+          updateInspector();
+          return;
+        }
+
+        const winBtn = e.target.closest('[data-select-vault-win]');
+        if (winBtn) {
+          state.selectedVaultWindowId = winBtn.dataset.selectVaultWin;
+          state.selectedVaultZone = null;
+          renderSessionVault();
+          updateInspector();
+          return;
+        }
+
+        const vaultZoneCard = e.target.closest('[data-select-vault-zone]');
+        if (vaultZoneCard) {
+          const code = vaultZoneCard.dataset.selectVaultZone;
+          const eatNow = getEatNow();
+          const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+          const windows = SEASONAL_REGIMES[effectiveRegimeId].windows;
+          const winObj = windows.find((w) => w.id === state.selectedVaultWindowId) || windows[0];
+          const activeSnap = getSnapshotForWindow(state.activeAsset, eatNow.dateStr, effectiveRegimeId, winObj);
+          if (!activeSnap) return;
+          const allFrozen = [...activeSnap.zones.resistance, ...activeSnap.zones.support];
+          const found = allFrozen.find((z) => z.code === code) || null;
+          state.selectedNodeId = null;
+          state.selectedSrZone = null;
+          const isSame =
+            state.selectedVaultZone &&
+            state.selectedVaultZone.code === code &&
+            state.selectedVaultZone.storageKey === activeSnap.storageKey;
+          state.selectedVaultZone = isSame
+            ? null
+            : found
+            ? {
+                ...found,
+                storageKey: activeSnap.storageKey,
+                windowId: activeSnap.windowId,
+                windowTimeStr: activeSnap.windowTimeStr,
+                nativeTimeStr: activeSnap.nativeTimeStr,
+              }
+            : null;
+          renderWatchlist();
+          renderSrZones();
+          renderSessionVault();
+          updateInspector();
+        }
+      });
+
+      document.getElementById('clear-focus-btn').addEventListener('click', () => {
+        state.selectedNodeId = null;
+        state.selectedSrZone = null;
+        state.selectedVaultZone = null;
+        renderWatchlist();
+        renderSrZones();
+        renderSessionVault();
+        updateInspector();
+      });
+
+      // Charm & Vanna Sliders (only affect live surface & live S/R; Frozen Vault remains locked!)
+      document.getElementById('charm-slider').addEventListener('input', (e) => {
+        state.charmMinutes = parseInt(e.target.value, 10) || 0;
+        document.getElementById('charm-val').textContent =
+          state.charmMinutes === 0 ? '+0m (Live Spot)' : `+${state.charmMinutes}m Decay Shift`;
+        renderWatchlist();
+        renderSrZones();
+        updateInspector();
+      });
+
+      document.getElementById('vanna-slider').addEventListener('input', (e) => {
+        state.vannaShift = parseFloat(e.target.value) || 0;
+        const sign = state.vannaShift > 0 ? '+' : '';
+        document.getElementById('vanna-val').textContent = `${sign}${state.vannaShift.toFixed(1)} vol pts`;
+        renderWatchlist();
+        renderSrZones();
+        updateInspector();
+      });
+
+      // Simulate Quote-Fade Pulse
+      document.getElementById('sim-pulse-btn').addEventListener('click', () => {
+        state.pulseIntensity = 1.0;
+        state.pulseNodeId = 'fault-ridge';
+        const faultNode = state.nodes.find((n) => n.id === 'fault-ridge');
+        const strikeTxt = faultNode ? faultNode.strike.toFixed(2) : state.spot.toFixed(2);
+
+        state.alerts.unshift({
+          id: `pulse-${Date.now()}`,
+          tag: 'SONAR PULSE',
+          tagClass: 'tag-fault',
+          time: state.activeAsset,
+          title: `Quote-Fade Spike @ ${strikeTxt}`,
+          desc: `Multi-venue ask-skew widened on ${state.activeAsset}; dealer gamma hedging accelerating.`,
+          nodeId: 'fault-ridge',
+        });
+        if (state.alerts.length > 5) state.alerts.pop();
+        renderAlerts();
+      });
+
+      // Reset Surface
+      document.getElementById('reset-surface-btn').addEventListener('click', () => {
+        const inst = getActiveInstrument();
+        state.charmMinutes = 0;
+        state.vannaShift = 0;
+        state.yaw = -0.58;
+        state.pitch = 0.56;
+        state.zoom = 1.0;
+        state.selectedNodeId = null;
+        state.selectedSrZone = null;
+        state.selectedVaultZone = null;
+        document.getElementById('charm-slider').value = '0';
+        document.getElementById('vanna-slider').value = '0';
+        document.getElementById('charm-val').textContent = '+0m (Live Spot)';
+        document.getElementById('vanna-val').textContent = '0.0 vol pts';
+        applySpotRecenter(inst.defaultSpot);
+      });
+
+      // Copy Live S/R Levels
+      document.getElementById('copy-levels-btn').addEventListener('click', () => {
+        const { resistance, support } = state.srZones;
+        const lines = [
+          `Flowfex Live ${state.activeAsset} S/R Levels (Spot: ${state.spot.toFixed(2)})`,
+          ...resistance.map((r) => `${r.code}: ${r.low.toFixed(2)} - ${r.high.toFixed(2)} (${r.label})`),
+          ...support.map((s) => `${s.code}: ${s.low.toFixed(2)} - ${s.high.toFixed(2)} (${s.label})`),
+        ].join('\n');
+        copyTextToClipboard(lines, `📋 Copied Live ${state.activeAsset} S/R Levels!`);
+      });
+
+      // Vault Buttons: Force Snapshot Now, Unfreeze/Reset Window, Copy Frozen Levels
+      document.getElementById('force-snapshot-btn').addEventListener('click', () => {
+        const assetId = state.activeAsset;
+        const eatNow = getEatNow();
+        const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const windows = SEASONAL_REGIMES[effectiveRegimeId].windows;
+        const winId = state.selectedVaultWindowId;
+        captureAndFreezeSlot(assetId, winId, `MANUAL (${effectiveRegimeId})`, true);
+        state.selectedVaultZone = null;
+        renderSessionVault();
+        updateInspector();
+        const win = windows.find((w) => w.id === winId);
+        showToast(`❄ Froze ${assetId} ${win ? win.timeStr : ''} (${effectiveRegimeId}) @ ${state.spot.toFixed(2)}`);
+      });
+
+      document.getElementById('unfreeze-slot-btn').addEventListener('click', () => {
+        const assetId = state.activeAsset;
+        const eatNow = getEatNow();
+        const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const winId = state.selectedVaultWindowId;
+        captureAndFreezeSlot(assetId, winId, `${effectiveRegimeId} DEFAULT`, false);
+        state.selectedVaultZone = null;
+        renderSessionVault();
+        updateInspector();
+        showToast(`↺ Reset ${assetId} ${effectiveRegimeId} Window to Default`);
+      });
+
+      document.getElementById('copy-frozen-btn').addEventListener('click', () => {
+        const assetId = state.activeAsset;
+        const eatNow = getEatNow();
+        const effectiveRegimeId = getEffectiveRegimeId(eatNow.utcDate);
+        const windows = SEASONAL_REGIMES[effectiveRegimeId].windows;
+        const winObj = windows.find((w) => w.id === state.selectedVaultWindowId) || windows[0];
+        const snap = getSnapshotForWindow(assetId, eatNow.dateStr, effectiveRegimeId, winObj);
+        if (!snap) return;
+        const lines = [
+          `FLOWFEX FROZEN VAULT [${assetId} | ${snap.regimeBadge} | ${snap.windowTimeStr} (${snap.nativeTimeStr})] (Locked Spot: ${snap.spotAtFreeze.toFixed(2)} @ ${snap.frozenAtEat})`,
+          ...snap.zones.resistance.map((r) => `${r.code}: ${r.low.toFixed(2)} - ${r.high.toFixed(2)} (${r.label})`),
+          ...snap.zones.support.map((s) => `${s.code}: ${s.low.toFixed(2)} - ${s.high.toFixed(2)} (${s.label})`),
+        ].join('\n');
+        copyTextToClipboard(lines, `📋 Copied Frozen ${assetId} ${snap.windowTimeStr} Levels!`);
+      });
+
+      // --- 9. SYNCHRONOUS BOOT & ANIMATION LOOP ---
+      function animate(nowMs) {
+        if (state.pulseIntensity > 0) {
+          state.pulseIntensity = Math.max(0, state.pulseIntensity - 0.014);
+        }
+        drawScene(nowMs);
+        requestAnimationFrame(animate);
+      }
+
+      function init() {
+        loadAlarmConfig();
+        updateHeaderReadouts();
+        updateAlarmUiControls();
+        buildTopologyData(state.spot, state.activeAsset);
+        loadVaultSnapshots();
+
+        const eatNow = getEatNow();
+        const { activeWin } = getCurrentAndNextWindow(eatNow);
+        state.selectedVaultWindowId = activeWin.id;
+
+        renderWatchlist();
+        renderAlerts();
+        renderSrZones();
+        renderSessionVault();
+        renderAlarmHistory();
+        checkAutoSessionCheckpoint();
+
+        syncCanvasDimensions();
+        drawScene(performance.now());
+        window.addEventListener('resize', () => {
+          syncCanvasDimensions();
+          drawScene(performance.now());
+        });
+
+        fetchLiveCryptoSpot('XAUUSD');
+        fetchLiveCryptoSpot('BTCUSD');
+
+        setInterval(checkAutoSessionCheckpoint, 1000);
+        requestAnimationFrame(animate);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
